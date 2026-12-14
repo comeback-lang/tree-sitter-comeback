@@ -192,6 +192,10 @@
         "named": true
       },
       {
+        "type": "unsafe_statement",
+        "named": true
+      },
+      {
         "type": "var_declaration",
         "named": true
       }
@@ -2120,6 +2124,30 @@
         "types": [
           {
             "type": "_expression",
+            "named": true
+          },
+          {
+            "type": "array_type",
+            "named": true
+          },
+          {
+            "type": "channel_type",
+            "named": true
+          },
+          {
+            "type": "interface_type",
+            "named": true
+          },
+          {
+            "type": "map_type",
+            "named": true
+          },
+          {
+            "type": "slice_type",
+            "named": true
+          },
+          {
+            "type": "struct_type",
             "named": true
           }
         ]
@@ -4679,6 +4707,22 @@
     }
   },
   {
+    "type": "unsafe_statement",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "block",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "var_declaration",
     "named": true,
     "fields": {},
@@ -5145,6 +5189,10 @@
   {
     "type": "type_identifier",
     "named": true
+  },
+  {
+    "type": "unsafe",
+    "named": false
   },
   {
     "type": "var",
