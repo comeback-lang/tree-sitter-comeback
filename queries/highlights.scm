@@ -82,7 +82,7 @@
   function: (identifier) @function.builtin)
   (#any-of? @function.builtin
     "append" "cap" "clear" "copy" "delete" "len" "make" "max" "min" "new" "panic"
-    "print" "println" "replace" "swap" "take"))
+    "print" "println" "recover" "replace" "swap" "take"))
 
 ((call_expression
   function: (identifier) @function.builtin.ownership)
@@ -284,6 +284,7 @@
 
 (comment) @comment
 
-; A directive, a word to the compiler about the declaration below it: //cb:nopreempt.
+; A directive, a word to the compiler about the declaration below it, as //cb:nopreempt,
+; or about the whole file, as //cb:build.
 ((comment) @comment.directive
   (#match? @comment.directive "^//cb:"))
