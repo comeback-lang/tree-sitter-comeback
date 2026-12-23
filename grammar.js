@@ -21,16 +21,16 @@
 // few places where the same word may also be a name say so (see modeWord). unsafe is a
 // keyword in two places only, before the block of an UnsafeStmt and before the func of
 // a declaration, and the name of a package nearly everywhere else, so every place
-// where a name may stand reads the word as one (see name).
+// where a name may stand reads the word as one (see name). mutating is a keyword
+// only before the func of a function type and is read as a name in the same way.
 //
 // Forms the compiler does not compile yet. grammar.ebnf lists only what this version of
 // the compiler reads; it reports the other forms of the language as valid comeback that
 // it does not compile yet (E0199). They are read here too, so that a file that holds
 // one is colored as the language has it. Some are Go's, which the specification keeps
-// unchanged: goroutines, channels, select, goto, type parameters and struct tags. The
-// others are comeback's own, as the specification writes them: shared T, view struct,
-// the from clause and extern blocking declarations. The comment above each such rule
-// says which.
+// unchanged: goroutines, channels, select, goto and struct tags. The
+// others are comeback's own, as the specification writes them: shared T, view struct
+// and extern blocking declarations. The comment above each such rule says which.
 
 /* eslint-disable arrow-parens, camelcase, max-len */
 
@@ -89,12 +89,18 @@ module.exports = grammar({
     [$.parameter_declaration, $._type_identifier],
     // An identifier in a parameter list is a name or a type until what follows it shows.
     [$.parameter_declaration, $.variadic_parameter_declaration, $._type_identifier],
+    // (mutating func()) is a parameter of a marked function type, or one named mutating
+    // of a function type; the first reading wins by its dynamic precedence.
+    [$.function_type],
     // pkg.T is a selector or a qualified type until a "{" shows a composite literal.
     [$._primary_expression, $._package_identifier],
     // An identifier before "?" or "{" is a type, otherwise an operand.
     [$._primary_expression, $._type_identifier],
     // (int?) is an operand in parentheses or a type in parentheses.
     [$._plain_type, $._expression],
+    // In a struct, List[int] embeds a type with its type arguments, and list [4]int is a
+    // field of an array type: what follows the brackets shows which.
+    [$._field_identifier, $._type_identifier],
   ],
 
   rules: {
@@ -151,9 +157,9 @@ module.exports = grammar({
     // TypeDecl = "type" ( TypeSpec | "(" { TypeSpec ";" } ")" ) .
     type_declaration: $ => seq('type', choice($.type_spec, $.type_alias, group($, choice($.type_spec, $.type_alias)))),
 
-    // TypeSpec = identifier ( [ "=" ] Type | EnumType ) .
-    // Go's type parameters and comeback's view struct are read too. A type named enum,
-    // as in Go code, is still a name: type T enum.
+    // TypeSpec = identifier ( "=" Type | [ TypeParameters ] Type | EnumType ) .
+    // comeback's view struct is read too, and type parameters on an alias, which the
+    // compiler refuses. A type named enum, as in Go code, is still a name: type T enum.
     type_spec: $ => seq(
       field('name', $._type_identifier),
       optional(field('type_parameters', $.type_parameter_list)),
@@ -192,8 +198,7 @@ module.exports = grammar({
       )),
     )),
 
-    // Go's TypeParameters = "[" TypeParamList [ "," ] "]" .
-    // TypeParamList = TypeParamDecl { "," TypeParamDecl } .
+    // TypeParameters = "[" TypeParamDecl { "," TypeParamDecl } [ "," ] "]" .
     type_parameter_list: $ => seq(
       '[',
       commaSep1($.type_parameter_declaration),
@@ -201,8 +206,7 @@ module.exports = grammar({
       ']',
     ),
 
-    // Go's TypeParamDecl = IdentifierList TypeConstraint .
-    // TypeConstraint = TypeElem .
+    // TypeParamDecl = IdentifierList TypeUnion .
     type_parameter_declaration: $ => seq(
       commaSep1(field('name', $._type_identifier)),
       field('constraint', alias($.type_elem, $.type_constraint)),
@@ -225,8 +229,7 @@ module.exports = grammar({
 
     // ---- Functions and methods
 
-    // FunctionDecl = [ "unsafe" ] "func" identifier Signature Block .
-    // Go's type parameters are read too.
+    // FunctionDecl = [ "unsafe" ] "func" identifier [ TypeParameters ] Signature Block .
     function_declaration: $ => seq(
       optional('unsafe'),
       'func',
@@ -236,7 +239,7 @@ module.exports = grammar({
       field('body', $.block),
     ),
 
-    // MethodDecl = [ "unsafe" ] "func" Receiver identifier Signature Block .
+    // MethodDecl = [ "unsafe" ] "func" Receiver identifier [ TypeParameters ] Signature Block .
     method_declaration: $ => seq(
       optional('unsafe'),
       'func',
@@ -340,7 +343,7 @@ module.exports = grammar({
     ),
 
     // A TypeName with its TypeArgs, as in unsafe.Ptr[int].
-    // TypeArgs = "[" TypeList [ "," ] "]" .
+    // TypeArgs = "[" Type { "," Type } [ "," ] "]" .
     generic_type: $ => seq(
       field('type', $._type_name),
       field('type_arguments', $.type_arguments),
@@ -376,9 +379,15 @@ module.exports = grammar({
     // the conversion T?(x). The low precedence says so.
     pointer_type: $ => prec(-1, seq('*', $._core_type)),
 
-    // FunctionType = "func" Signature .
-    // A function type reaches as far as its signature does.
-    function_type: $ => prec.right(seq('func', ...signature($))),
+    // FunctionType = [ "mutating" ] "func" Signature .
+    // A function type reaches as far as its signature does. In (mutating func()) the
+    // word is the mark of the type and not the name of a parameter, as the compiler
+    // reads it; the dynamic precedence says so. Before func the word is never a name,
+    // which the precedence of the two words says.
+    function_type: $ => prec.right(choice(
+      seq('func', ...signature($)),
+      prec.dynamic(2, seq(prec(1, seq('mutating', 'func')), ...signature($))),
+    )),
 
     // Go's ChannelType = ( "chan" [ "<-" ] | "<-" "chan" ) ElementType .
     // The element is a CoreType, as that of a pointer or a slice is: a "?" after it makes
@@ -403,12 +412,12 @@ module.exports = grammar({
       ...signature($),
     ),
 
-    // TypeUnion = PlainType { "|" PlainType } .
-    // Go's term ~T, which stands for every type whose underlying type is T, is read too.
+    // TypeUnion = TypeTerm { "|" TypeTerm } .
+    // TypeTerm = [ "~" ] PlainType .
     type_elem: $ => seq($._type_term, repeat(seq('|', $._type_term))),
     _type_term: $ => choice($._plain_type, $.underlying_type),
 
-    // Go's UnderlyingType = "~" Type .
+    // The term ~T, which stands for every type whose underlying type is T.
     underlying_type: $ => seq('~', $._plain_type),
 
     // StructType = "struct" "{" { FieldDecl ";" } "}" .
@@ -416,12 +425,12 @@ module.exports = grammar({
     field_declaration_list: $ => block($, $.field_declaration),
 
     // FieldDecl = IdentifierList Type | EmbeddedField .
-    // EmbeddedField = TypeName .
+    // EmbeddedField = TypeName [ TypeArgs ] .
     // Go's tag, a string after the field, is read too.
     field_declaration: $ => seq(
       choice(
         seq(commaSep1(field('name', $._field_identifier)), field('type', $._type)),
-        field('type', $._type_name),
+        field('type', choice($._type_name, $.generic_type)),
       ),
       optional(field('tag', $._string_literal)),
     ),
@@ -620,11 +629,15 @@ module.exports = grammar({
       optional($._statement_list),
     ),
 
-    // ForStmt = "for" [ Condition | ForClause | RangeClause ] Block .
+    // ForStmt = "for" [ Condition | ShortVarDecl | ForClause | RangeClause ] Block .
     // Condition = Expression .
     for_statement: $ => seq(
       'for',
-      optional(choice(field('condition', $._expression), $.for_clause, $.range_clause)),
+      optional(choice(
+        field('condition', choice($._expression, $.short_var_declaration)),
+        $.for_clause,
+        $.range_clause,
+      )),
       field('body', $.block),
     ),
 
@@ -693,7 +706,8 @@ module.exports = grammar({
     ),
 
     // PrimaryExpr = Operand | Conversion | PrimaryExpr Selector | PrimaryExpr Index |
-    //               PrimaryExpr Slice | PrimaryExpr Arguments | PrimaryExpr TypeAssertion .
+    //               PrimaryExpr Instance | PrimaryExpr Slice | PrimaryExpr Arguments |
+    //               PrimaryExpr TypeAssertion .
     // Operand = Literal | OperandName | "(" Expression ")" .
     // Literal = BasicLit | CompositeLit | FunctionLit .
     // BasicLit = int_lit | float_lit | rune_lit | string_lit .
@@ -710,6 +724,7 @@ module.exports = grammar({
       $.parenthesized_expression,
       $.selector_expression,
       $.index_expression,
+      $.instance_expression,
       $.slice_expression,
       $.call_expression,
       $.type_assertion_expression,
@@ -725,15 +740,47 @@ module.exports = grammar({
       field('field', $._field_identifier),
     )),
 
-    // Index = "[" Expression "]" .
+    // Index = "[" TypeArg "]" .
+    // TypeArg = Expression | Type .
     // A type may stand as the index, as in argument_list: in an expression, a type with
     // its type arguments reads as an index, and unsafe.Ptr[[]byte](p) as a call of one.
     index_expression: $ => prec(PREC.primary, seq(
       field('operand', $._primary_expression),
       '[',
-      field('index', choice($._expression, $._argument_type)),
+      field('index', $._type_argument),
       ']',
     )),
+
+    // Instance = "[" TypeArg "," { TypeArg "," } [ TypeArg ] "]" .
+    // A name with a list of type arguments, as in Pair[string, int]. The arguments are
+    // read as expressions where they can be, as the compiler reads them.
+    instance_expression: $ => prec(PREC.primary, seq(
+      field('operand', $._primary_expression),
+      field('type_arguments', alias($.instance_arguments, $.type_arguments)),
+    )),
+    instance_arguments: $ => seq(
+      '[',
+      $._type_argument,
+      ',',
+      optional(seq(commaSep1($._type_argument), optional(','))),
+      ']',
+    ),
+    _type_argument: $ => choice(
+      $._expression,
+      $._argument_type,
+      $.function_type,
+      alias($.argument_result_type, $.result_type),
+      // A result in parentheses, as in Keep[(int ! error)]: where an expression in
+      // parentheses stands too, as for F[(T)], the expression wins.
+      prec.dynamic(-1, $.parenthesized_type),
+    ),
+    // A result type as a type argument: what stands before the "!" was read as an
+    // expression, and is the type of the value.
+    argument_result_type: $ => seq(
+      field('value', choice($._expression, $._argument_type, $.function_type)),
+      '!',
+      field('error', $._plain_type),
+    ),
 
     // Slice = "[" [ Expression ] ":" [ Expression ] "]" .
     slice_expression: $ => prec(PREC.primary, seq(
@@ -787,8 +834,17 @@ module.exports = grammar({
 
     // Conversion = PlainType "(" Expression [ "," ] ")" .
     // A conversion to a type that is a name, or a parenthesized type, reads as a call.
+    // A function type in parentheses is no operand, so (func() int)(f) is read here;
+    // where both readings stand, as for (T)(x), the call wins by its dynamic precedence.
     type_conversion_expression: $ => prec(PREC.primary, seq(
-      field('type', choice($.array_type, $.slice_type, $.map_type, $.optional_type, $.interface_type)),
+      field('type', choice(
+        $.array_type,
+        $.slice_type,
+        $.map_type,
+        $.optional_type,
+        $.interface_type,
+        prec.dynamic(-1, $.parenthesized_type),
+      )),
       '(',
       field('operand', $._expression),
       optional(','),
@@ -799,12 +855,13 @@ module.exports = grammar({
     func_literal: $ => seq('func', ...signature($), field('body', $.block)),
 
     // CompositeLit = LiteralType LiteralValue .
-    // LiteralType = TypeName | ArrayType | SliceType | MapType | StructType .
+    // LiteralType = TypeName [ TypeArgs ] | ArrayType | SliceType | MapType | StructType .
     // In the header of an if, for or switch statement, a "{" after a name opens the
     // block of the statement: the low precedence says so.
     composite_literal: $ => prec(PREC.composite_literal, seq(
       field('type', choice(
         $._type_name,
+        $.generic_type,
         $.array_type,
         $.slice_type,
         $.map_type,
@@ -832,10 +889,10 @@ module.exports = grammar({
     // identifier = letter { letter | unicode_digit } .
     // The word unsafe is a name in each of these too (see name).
     identifier: _ => /[_\p{L}][_\p{L}\p{Nd}]*/,
-    _type_identifier: $ => alias(choice($.identifier, 'unsafe'), $.type_identifier),
-    _field_identifier: $ => alias(choice($.identifier, 'unsafe'), $.field_identifier),
-    _package_identifier: $ => alias(choice($.identifier, 'unsafe'), $.package_identifier),
-    _label_name: $ => alias(choice($.identifier, 'unsafe'), $.label_name),
+    _type_identifier: $ => alias(choice($.identifier, 'unsafe', 'mutating'), $.type_identifier),
+    _field_identifier: $ => alias(choice($.identifier, 'unsafe', 'mutating'), $.field_identifier),
+    _package_identifier: $ => alias(choice($.identifier, 'unsafe', 'mutating'), $.package_identifier),
+    _label_name: $ => alias(choice($.identifier, 'unsafe', 'mutating'), $.label_name),
 
     // ---- Literals
 
@@ -897,16 +954,17 @@ module.exports = grammar({
   },
 });
 
-// signature returns the rules of Signature = Parameters [ Result ] [ "!" PlainType ],
-// with Result = Parameters | PlainType, to be spread into the rule that has it. The
-// from clause of comeback, "from" identifier, which names the parameter a returned
-// value borrows from, is read too.
+// signature returns the rules of Signature = Parameters [ Result ] [ "!" PlainType ]
+// [ "from" identifier { "." identifier } { "," identifier { "." identifier } } ], with
+// Result = Parameters | PlainType, to be spread into the rule that has it. The from
+// clause names the parameter that the result borrows from; a list of sources and a
+// part of a parameter are read, and reported by the compiler as not compiled yet.
 function signature($) {
   return [
     field('parameters', $.parameter_list),
     optional(field('result', choice($.parameter_list, $._plain_type))),
     optional(seq('!', field('error', $._plain_type))),
-    optional(seq('from', field('from', name($)))),
+    optional(seq('from', commaSep1(field('from', seq(name($), repeat(seq('.', name($)))))))),
   ];
 }
 
@@ -926,12 +984,14 @@ function modeWord($, name) {
   return alias(choice('inout', 'sink'), name);
 }
 
-// name returns an identifier, the word unsafe included. unsafe is a keyword only before
-// the block of an UnsafeStmt and before the func of a declaration; tree-sitter reads
-// the word as that keyword wherever a name may stand as well, so each such place reads
-// it as a name here: func unsafe(), unsafe := 3, x.unsafe, and the package unsafe.
+// name returns an identifier, the words unsafe and mutating included. unsafe is a
+// keyword only before the block of an UnsafeStmt and before the func of a declaration;
+// tree-sitter reads the word as that keyword wherever a name may stand as well, so
+// each such place reads it as a name here: func unsafe(), unsafe := 3, x.unsafe, and
+// the package unsafe. mutating is a keyword only before the func of a function type,
+// and a type may stand nearly everywhere a name may.
 function name($) {
-  return choice($.identifier, alias('unsafe', $.identifier));
+  return choice($.identifier, alias('unsafe', $.identifier), alias('mutating', $.identifier));
 }
 
 // commaSep1 returns one or more of a rule, separated by commas.

@@ -54,8 +54,23 @@
 
 ((type_identifier) @type.builtin
   (#any-of? @type.builtin
-    "any" "bool" "byte" "error" "float32" "float64" "int" "int8" "int16" "int32" "int64"
-    "nocopy" "rune" "string" "uint" "uint8" "uint16" "uint32" "uint64" "uintptr"))
+    "any" "bool" "byte" "cloneable" "comparable" "copyable" "error" "float32" "float64"
+    "int" "int8" "int16" "int32" "int64" "nocopy" "rune" "string" "uint" "uint8" "uint16"
+    "uint32" "uint64" "uintptr"))
+
+; A list of type arguments in an expression is read as names, as the compiler reads it;
+; the names stand for types.
+(instance_expression
+  type_arguments: (type_arguments
+    (identifier) @type))
+
+((instance_expression
+  type_arguments: (type_arguments
+    (identifier) @type.builtin))
+  (#any-of? @type.builtin
+    "any" "bool" "byte" "cloneable" "comparable" "copyable" "error" "float32" "float64"
+    "int" "int8" "int16" "int32" "int64" "nocopy" "rune" "string" "uint" "uint8" "uint16"
+    "uint32" "uint64" "uintptr"))
 
 ; ---- Functions
 
@@ -78,6 +93,16 @@
   function: (selector_expression
     field: (field_identifier) @function.method.call))
 
+; A function called with its type arguments, as in Map[int, string](xs, f).
+(call_expression
+  function: (instance_expression
+    operand: (identifier) @function.call))
+
+(call_expression
+  function: (instance_expression
+    operand: (selector_expression
+      field: (field_identifier) @function.method.call)))
+
 ((call_expression
   function: (identifier) @function.builtin)
   (#any-of? @function.builtin
@@ -97,11 +122,12 @@
 
 ; ---- Keywords
 
-; Ownership: the modes of a parameter or a receiver, a shared type, a view struct and
-; the from clause.
+; Ownership: the modes of a parameter or a receiver, the mark of a function type that
+; may change what it captured, a shared type, a view struct and the from clause.
 [
   "inout"
   "sink"
+  "mutating"
   "shared"
   "view"
   "from"
