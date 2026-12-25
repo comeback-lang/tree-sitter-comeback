@@ -467,6 +467,15 @@
                       },
                       "named": true,
                       "value": "identifier"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "STRING",
+                        "value": "shared"
+                      },
+                      "named": true,
+                      "value": "identifier"
                     }
                   ]
                 }
@@ -504,6 +513,15 @@
                             "content": {
                               "type": "STRING",
                               "value": "mutating"
+                            },
+                            "named": true,
+                            "value": "identifier"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "STRING",
+                              "value": "shared"
                             },
                             "named": true,
                             "value": "identifier"
@@ -755,8 +773,17 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "STRING",
-                  "value": "enum"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "view"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "enum"
+                    }
+                  ]
                 },
                 "named": true,
                 "value": "type_identifier"
@@ -818,11 +845,298 @@
           "type": "FIELD",
           "name": "struct",
           "content": {
-            "type": "SYMBOL",
-            "name": "struct_type"
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_view_struct"
+            },
+            "named": true,
+            "value": "struct_type"
           }
         }
       ]
+    },
+    "_view_struct": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "struct"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_view_fields"
+          },
+          "named": true,
+          "value": "field_declaration_list"
+        }
+      ]
+    },
+    "_view_fields": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "{"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_view_field"
+                  },
+                  "named": true,
+                  "value": "field_declaration"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "\n"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": ";"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_comment_with_newline"
+                            },
+                            "named": true,
+                            "value": "comment"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_view_field"
+                        },
+                        "named": true,
+                        "value": "field_declaration"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "STRING",
+                          "value": "\n"
+                        },
+                        {
+                          "type": "STRING",
+                          "value": ";"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_comment_with_newline"
+                          },
+                          "named": true,
+                          "value": "comment"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": "}"
+        }
+      ]
+    },
+    "_view_field": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "FIELD",
+                  "name": "name",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_field_identifier"
+                  }
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": ","
+                      },
+                      {
+                        "type": "FIELD",
+                        "name": "name",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_field_identifier"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "FIELD",
+                          "name": "mode",
+                          "content": {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_sink"
+                            },
+                            "named": true,
+                            "value": "mode"
+                          }
+                        },
+                        {
+                          "type": "BLANK"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "type",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_type"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "FIELD",
+                  "name": "type",
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "STRING",
+                          "value": "sink"
+                        },
+                        "named": true,
+                        "value": "type_identifier"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_sink_type"
+                        },
+                        "named": true,
+                        "value": "generic_type"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "FIELD",
+          "name": "type",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_type_name"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "generic_type"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "_sink": {
+      "type": "STRING",
+      "value": "sink"
+    },
+    "_sink_type": {
+      "type": "PREC_DYNAMIC",
+      "value": 1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "type",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "STRING",
+                "value": "sink"
+              },
+              "named": true,
+              "value": "type_identifier"
+            }
+          },
+          {
+            "type": "FIELD",
+            "name": "type_arguments",
+            "content": {
+              "type": "SYMBOL",
+              "name": "type_arguments"
+            }
+          }
+        ]
+      }
     },
     "enum_type": {
       "type": "SEQ",
@@ -996,6 +1310,15 @@
                       },
                       "named": true,
                       "value": "identifier"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "STRING",
+                        "value": "shared"
+                      },
+                      "named": true,
+                      "value": "identifier"
                     }
                   ]
                 }
@@ -1033,6 +1356,15 @@
                             "content": {
                               "type": "STRING",
                               "value": "mutating"
+                            },
+                            "named": true,
+                            "value": "identifier"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "STRING",
+                              "value": "shared"
                             },
                             "named": true,
                             "value": "identifier"
@@ -1348,6 +1680,15 @@
                     },
                     "named": true,
                     "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "STRING",
+                      "value": "shared"
+                    },
+                    "named": true,
+                    "value": "identifier"
                   }
                 ]
               }
@@ -1385,6 +1726,15 @@
                           "content": {
                             "type": "STRING",
                             "value": "mutating"
+                          },
+                          "named": true,
+                          "value": "identifier"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "STRING",
+                            "value": "shared"
                           },
                           "named": true,
                           "value": "identifier"
@@ -1530,6 +1880,15 @@
                 },
                 "named": true,
                 "value": "identifier"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "STRING",
+                  "value": "shared"
+                },
+                "named": true,
+                "value": "identifier"
               }
             ]
           }
@@ -1568,8 +1927,13 @@
                 "type": "CHOICE",
                 "members": [
                   {
-                    "type": "SYMBOL",
-                    "name": "parameter_list"
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_result_list"
+                    },
+                    "named": true,
+                    "value": "parameter_list"
                   },
                   {
                     "type": "SYMBOL",
@@ -1619,7 +1983,7 @@
                   "value": "from"
                 },
                 {
-                  "type": "SEQ",
+                  "type": "CHOICE",
                   "members": [
                     {
                       "type": "FIELD",
@@ -1627,6 +1991,18 @@
                       "content": {
                         "type": "SEQ",
                         "members": [
+                          {
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "STRING",
+                                "value": "&"
+                              },
+                              {
+                                "type": "BLANK"
+                              }
+                            ]
+                          },
                           {
                             "type": "CHOICE",
                             "members": [
@@ -1648,6 +2024,15 @@
                                 "content": {
                                   "type": "STRING",
                                   "value": "mutating"
+                                },
+                                "named": true,
+                                "value": "identifier"
+                              },
+                              {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "STRING",
+                                  "value": "shared"
                                 },
                                 "named": true,
                                 "value": "identifier"
@@ -1687,6 +2072,15 @@
                                       },
                                       "named": true,
                                       "value": "identifier"
+                                    },
+                                    {
+                                      "type": "ALIAS",
+                                      "content": {
+                                        "type": "STRING",
+                                        "value": "shared"
+                                      },
+                                      "named": true,
+                                      "value": "identifier"
                                     }
                                   ]
                                 }
@@ -1697,91 +2091,256 @@
                       }
                     },
                     {
-                      "type": "REPEAT",
-                      "content": {
-                        "type": "SEQ",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": ","
-                          },
-                          {
-                            "type": "FIELD",
-                            "name": "from",
-                            "content": {
-                              "type": "SEQ",
-                              "members": [
-                                {
-                                  "type": "CHOICE",
-                                  "members": [
-                                    {
-                                      "type": "SYMBOL",
-                                      "name": "identifier"
-                                    },
-                                    {
-                                      "type": "ALIAS",
-                                      "content": {
-                                        "type": "STRING",
-                                        "value": "unsafe"
-                                      },
-                                      "named": true,
-                                      "value": "identifier"
-                                    },
-                                    {
-                                      "type": "ALIAS",
-                                      "content": {
-                                        "type": "STRING",
-                                        "value": "mutating"
-                                      },
-                                      "named": true,
-                                      "value": "identifier"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "REPEAT",
-                                  "content": {
-                                    "type": "SEQ",
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "STRING",
+                          "value": "("
+                        },
+                        {
+                          "type": "SEQ",
+                          "members": [
+                            {
+                              "type": "FIELD",
+                              "name": "from",
+                              "content": {
+                                "type": "SEQ",
+                                "members": [
+                                  {
+                                    "type": "CHOICE",
                                     "members": [
                                       {
                                         "type": "STRING",
-                                        "value": "."
+                                        "value": "&"
                                       },
                                       {
-                                        "type": "CHOICE",
-                                        "members": [
-                                          {
-                                            "type": "SYMBOL",
-                                            "name": "identifier"
-                                          },
-                                          {
-                                            "type": "ALIAS",
-                                            "content": {
-                                              "type": "STRING",
-                                              "value": "unsafe"
-                                            },
-                                            "named": true,
-                                            "value": "identifier"
-                                          },
-                                          {
-                                            "type": "ALIAS",
-                                            "content": {
-                                              "type": "STRING",
-                                              "value": "mutating"
-                                            },
-                                            "named": true,
-                                            "value": "identifier"
-                                          }
-                                        ]
+                                        "type": "BLANK"
                                       }
                                     ]
+                                  },
+                                  {
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "SYMBOL",
+                                        "name": "identifier"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "STRING",
+                                          "value": "unsafe"
+                                        },
+                                        "named": true,
+                                        "value": "identifier"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "STRING",
+                                          "value": "mutating"
+                                        },
+                                        "named": true,
+                                        "value": "identifier"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "STRING",
+                                          "value": "shared"
+                                        },
+                                        "named": true,
+                                        "value": "identifier"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "REPEAT",
+                                    "content": {
+                                      "type": "SEQ",
+                                      "members": [
+                                        {
+                                          "type": "STRING",
+                                          "value": "."
+                                        },
+                                        {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "unsafe"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "mutating"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "shared"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
                                   }
-                                }
-                              ]
+                                ]
+                              }
+                            },
+                            {
+                              "type": "REPEAT",
+                              "content": {
+                                "type": "SEQ",
+                                "members": [
+                                  {
+                                    "type": "STRING",
+                                    "value": ","
+                                  },
+                                  {
+                                    "type": "FIELD",
+                                    "name": "from",
+                                    "content": {
+                                      "type": "SEQ",
+                                      "members": [
+                                        {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "STRING",
+                                              "value": "&"
+                                            },
+                                            {
+                                              "type": "BLANK"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "unsafe"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "mutating"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "shared"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "REPEAT",
+                                          "content": {
+                                            "type": "SEQ",
+                                            "members": [
+                                              {
+                                                "type": "STRING",
+                                                "value": "."
+                                              },
+                                              {
+                                                "type": "CHOICE",
+                                                "members": [
+                                                  {
+                                                    "type": "SYMBOL",
+                                                    "name": "identifier"
+                                                  },
+                                                  {
+                                                    "type": "ALIAS",
+                                                    "content": {
+                                                      "type": "STRING",
+                                                      "value": "unsafe"
+                                                    },
+                                                    "named": true,
+                                                    "value": "identifier"
+                                                  },
+                                                  {
+                                                    "type": "ALIAS",
+                                                    "content": {
+                                                      "type": "STRING",
+                                                      "value": "mutating"
+                                                    },
+                                                    "named": true,
+                                                    "value": "identifier"
+                                                  },
+                                                  {
+                                                    "type": "ALIAS",
+                                                    "content": {
+                                                      "type": "STRING",
+                                                      "value": "shared"
+                                                    },
+                                                    "named": true,
+                                                    "value": "identifier"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
                             }
-                          }
-                        ]
-                      }
+                          ]
+                        },
+                        {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "STRING",
+                              "value": ","
+                            },
+                            {
+                              "type": "BLANK"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "STRING",
+                          "value": ")"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -1871,8 +2430,13 @@
                 "type": "CHOICE",
                 "members": [
                   {
-                    "type": "SYMBOL",
-                    "name": "parameter_list"
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_result_list"
+                    },
+                    "named": true,
+                    "value": "parameter_list"
                   },
                   {
                     "type": "SYMBOL",
@@ -1922,7 +2486,7 @@
                   "value": "from"
                 },
                 {
-                  "type": "SEQ",
+                  "type": "CHOICE",
                   "members": [
                     {
                       "type": "FIELD",
@@ -1930,6 +2494,18 @@
                       "content": {
                         "type": "SEQ",
                         "members": [
+                          {
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "STRING",
+                                "value": "&"
+                              },
+                              {
+                                "type": "BLANK"
+                              }
+                            ]
+                          },
                           {
                             "type": "CHOICE",
                             "members": [
@@ -1951,6 +2527,15 @@
                                 "content": {
                                   "type": "STRING",
                                   "value": "mutating"
+                                },
+                                "named": true,
+                                "value": "identifier"
+                              },
+                              {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "STRING",
+                                  "value": "shared"
                                 },
                                 "named": true,
                                 "value": "identifier"
@@ -1990,6 +2575,15 @@
                                       },
                                       "named": true,
                                       "value": "identifier"
+                                    },
+                                    {
+                                      "type": "ALIAS",
+                                      "content": {
+                                        "type": "STRING",
+                                        "value": "shared"
+                                      },
+                                      "named": true,
+                                      "value": "identifier"
                                     }
                                   ]
                                 }
@@ -2000,91 +2594,256 @@
                       }
                     },
                     {
-                      "type": "REPEAT",
-                      "content": {
-                        "type": "SEQ",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": ","
-                          },
-                          {
-                            "type": "FIELD",
-                            "name": "from",
-                            "content": {
-                              "type": "SEQ",
-                              "members": [
-                                {
-                                  "type": "CHOICE",
-                                  "members": [
-                                    {
-                                      "type": "SYMBOL",
-                                      "name": "identifier"
-                                    },
-                                    {
-                                      "type": "ALIAS",
-                                      "content": {
-                                        "type": "STRING",
-                                        "value": "unsafe"
-                                      },
-                                      "named": true,
-                                      "value": "identifier"
-                                    },
-                                    {
-                                      "type": "ALIAS",
-                                      "content": {
-                                        "type": "STRING",
-                                        "value": "mutating"
-                                      },
-                                      "named": true,
-                                      "value": "identifier"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "REPEAT",
-                                  "content": {
-                                    "type": "SEQ",
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "STRING",
+                          "value": "("
+                        },
+                        {
+                          "type": "SEQ",
+                          "members": [
+                            {
+                              "type": "FIELD",
+                              "name": "from",
+                              "content": {
+                                "type": "SEQ",
+                                "members": [
+                                  {
+                                    "type": "CHOICE",
                                     "members": [
                                       {
                                         "type": "STRING",
-                                        "value": "."
+                                        "value": "&"
                                       },
                                       {
-                                        "type": "CHOICE",
-                                        "members": [
-                                          {
-                                            "type": "SYMBOL",
-                                            "name": "identifier"
-                                          },
-                                          {
-                                            "type": "ALIAS",
-                                            "content": {
-                                              "type": "STRING",
-                                              "value": "unsafe"
-                                            },
-                                            "named": true,
-                                            "value": "identifier"
-                                          },
-                                          {
-                                            "type": "ALIAS",
-                                            "content": {
-                                              "type": "STRING",
-                                              "value": "mutating"
-                                            },
-                                            "named": true,
-                                            "value": "identifier"
-                                          }
-                                        ]
+                                        "type": "BLANK"
                                       }
                                     ]
+                                  },
+                                  {
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "SYMBOL",
+                                        "name": "identifier"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "STRING",
+                                          "value": "unsafe"
+                                        },
+                                        "named": true,
+                                        "value": "identifier"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "STRING",
+                                          "value": "mutating"
+                                        },
+                                        "named": true,
+                                        "value": "identifier"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "STRING",
+                                          "value": "shared"
+                                        },
+                                        "named": true,
+                                        "value": "identifier"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "REPEAT",
+                                    "content": {
+                                      "type": "SEQ",
+                                      "members": [
+                                        {
+                                          "type": "STRING",
+                                          "value": "."
+                                        },
+                                        {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "unsafe"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "mutating"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "shared"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
                                   }
-                                }
-                              ]
+                                ]
+                              }
+                            },
+                            {
+                              "type": "REPEAT",
+                              "content": {
+                                "type": "SEQ",
+                                "members": [
+                                  {
+                                    "type": "STRING",
+                                    "value": ","
+                                  },
+                                  {
+                                    "type": "FIELD",
+                                    "name": "from",
+                                    "content": {
+                                      "type": "SEQ",
+                                      "members": [
+                                        {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "STRING",
+                                              "value": "&"
+                                            },
+                                            {
+                                              "type": "BLANK"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "unsafe"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "mutating"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "shared"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "REPEAT",
+                                          "content": {
+                                            "type": "SEQ",
+                                            "members": [
+                                              {
+                                                "type": "STRING",
+                                                "value": "."
+                                              },
+                                              {
+                                                "type": "CHOICE",
+                                                "members": [
+                                                  {
+                                                    "type": "SYMBOL",
+                                                    "name": "identifier"
+                                                  },
+                                                  {
+                                                    "type": "ALIAS",
+                                                    "content": {
+                                                      "type": "STRING",
+                                                      "value": "unsafe"
+                                                    },
+                                                    "named": true,
+                                                    "value": "identifier"
+                                                  },
+                                                  {
+                                                    "type": "ALIAS",
+                                                    "content": {
+                                                      "type": "STRING",
+                                                      "value": "mutating"
+                                                    },
+                                                    "named": true,
+                                                    "value": "identifier"
+                                                  },
+                                                  {
+                                                    "type": "ALIAS",
+                                                    "content": {
+                                                      "type": "STRING",
+                                                      "value": "shared"
+                                                    },
+                                                    "named": true,
+                                                    "value": "identifier"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
                             }
-                          }
-                        ]
-                      }
+                          ]
+                        },
+                        {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "STRING",
+                              "value": ","
+                            },
+                            {
+                              "type": "BLANK"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "STRING",
+                          "value": ")"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -2155,6 +2914,15 @@
                 },
                 "named": true,
                 "value": "identifier"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "STRING",
+                  "value": "shared"
+                },
+                "named": true,
+                "value": "identifier"
               }
             ]
           }
@@ -2177,8 +2945,13 @@
                 "type": "CHOICE",
                 "members": [
                   {
-                    "type": "SYMBOL",
-                    "name": "parameter_list"
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_result_list"
+                    },
+                    "named": true,
+                    "value": "parameter_list"
                   },
                   {
                     "type": "SYMBOL",
@@ -2228,7 +3001,7 @@
                   "value": "from"
                 },
                 {
-                  "type": "SEQ",
+                  "type": "CHOICE",
                   "members": [
                     {
                       "type": "FIELD",
@@ -2236,6 +3009,18 @@
                       "content": {
                         "type": "SEQ",
                         "members": [
+                          {
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "STRING",
+                                "value": "&"
+                              },
+                              {
+                                "type": "BLANK"
+                              }
+                            ]
+                          },
                           {
                             "type": "CHOICE",
                             "members": [
@@ -2257,6 +3042,15 @@
                                 "content": {
                                   "type": "STRING",
                                   "value": "mutating"
+                                },
+                                "named": true,
+                                "value": "identifier"
+                              },
+                              {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "STRING",
+                                  "value": "shared"
                                 },
                                 "named": true,
                                 "value": "identifier"
@@ -2296,6 +3090,15 @@
                                       },
                                       "named": true,
                                       "value": "identifier"
+                                    },
+                                    {
+                                      "type": "ALIAS",
+                                      "content": {
+                                        "type": "STRING",
+                                        "value": "shared"
+                                      },
+                                      "named": true,
+                                      "value": "identifier"
                                     }
                                   ]
                                 }
@@ -2306,91 +3109,256 @@
                       }
                     },
                     {
-                      "type": "REPEAT",
-                      "content": {
-                        "type": "SEQ",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": ","
-                          },
-                          {
-                            "type": "FIELD",
-                            "name": "from",
-                            "content": {
-                              "type": "SEQ",
-                              "members": [
-                                {
-                                  "type": "CHOICE",
-                                  "members": [
-                                    {
-                                      "type": "SYMBOL",
-                                      "name": "identifier"
-                                    },
-                                    {
-                                      "type": "ALIAS",
-                                      "content": {
-                                        "type": "STRING",
-                                        "value": "unsafe"
-                                      },
-                                      "named": true,
-                                      "value": "identifier"
-                                    },
-                                    {
-                                      "type": "ALIAS",
-                                      "content": {
-                                        "type": "STRING",
-                                        "value": "mutating"
-                                      },
-                                      "named": true,
-                                      "value": "identifier"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "REPEAT",
-                                  "content": {
-                                    "type": "SEQ",
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "STRING",
+                          "value": "("
+                        },
+                        {
+                          "type": "SEQ",
+                          "members": [
+                            {
+                              "type": "FIELD",
+                              "name": "from",
+                              "content": {
+                                "type": "SEQ",
+                                "members": [
+                                  {
+                                    "type": "CHOICE",
                                     "members": [
                                       {
                                         "type": "STRING",
-                                        "value": "."
+                                        "value": "&"
                                       },
                                       {
-                                        "type": "CHOICE",
-                                        "members": [
-                                          {
-                                            "type": "SYMBOL",
-                                            "name": "identifier"
-                                          },
-                                          {
-                                            "type": "ALIAS",
-                                            "content": {
-                                              "type": "STRING",
-                                              "value": "unsafe"
-                                            },
-                                            "named": true,
-                                            "value": "identifier"
-                                          },
-                                          {
-                                            "type": "ALIAS",
-                                            "content": {
-                                              "type": "STRING",
-                                              "value": "mutating"
-                                            },
-                                            "named": true,
-                                            "value": "identifier"
-                                          }
-                                        ]
+                                        "type": "BLANK"
                                       }
                                     ]
+                                  },
+                                  {
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "SYMBOL",
+                                        "name": "identifier"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "STRING",
+                                          "value": "unsafe"
+                                        },
+                                        "named": true,
+                                        "value": "identifier"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "STRING",
+                                          "value": "mutating"
+                                        },
+                                        "named": true,
+                                        "value": "identifier"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "STRING",
+                                          "value": "shared"
+                                        },
+                                        "named": true,
+                                        "value": "identifier"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "REPEAT",
+                                    "content": {
+                                      "type": "SEQ",
+                                      "members": [
+                                        {
+                                          "type": "STRING",
+                                          "value": "."
+                                        },
+                                        {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "unsafe"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "mutating"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "shared"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
                                   }
-                                }
-                              ]
+                                ]
+                              }
+                            },
+                            {
+                              "type": "REPEAT",
+                              "content": {
+                                "type": "SEQ",
+                                "members": [
+                                  {
+                                    "type": "STRING",
+                                    "value": ","
+                                  },
+                                  {
+                                    "type": "FIELD",
+                                    "name": "from",
+                                    "content": {
+                                      "type": "SEQ",
+                                      "members": [
+                                        {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "STRING",
+                                              "value": "&"
+                                            },
+                                            {
+                                              "type": "BLANK"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "unsafe"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "mutating"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "shared"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "REPEAT",
+                                          "content": {
+                                            "type": "SEQ",
+                                            "members": [
+                                              {
+                                                "type": "STRING",
+                                                "value": "."
+                                              },
+                                              {
+                                                "type": "CHOICE",
+                                                "members": [
+                                                  {
+                                                    "type": "SYMBOL",
+                                                    "name": "identifier"
+                                                  },
+                                                  {
+                                                    "type": "ALIAS",
+                                                    "content": {
+                                                      "type": "STRING",
+                                                      "value": "unsafe"
+                                                    },
+                                                    "named": true,
+                                                    "value": "identifier"
+                                                  },
+                                                  {
+                                                    "type": "ALIAS",
+                                                    "content": {
+                                                      "type": "STRING",
+                                                      "value": "mutating"
+                                                    },
+                                                    "named": true,
+                                                    "value": "identifier"
+                                                  },
+                                                  {
+                                                    "type": "ALIAS",
+                                                    "content": {
+                                                      "type": "STRING",
+                                                      "value": "shared"
+                                                    },
+                                                    "named": true,
+                                                    "value": "identifier"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
                             }
-                          }
-                        ]
-                      }
+                          ]
+                        },
+                        {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "STRING",
+                              "value": ","
+                            },
+                            {
+                              "type": "BLANK"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "STRING",
+                          "value": ")"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -2440,6 +3408,15 @@
                         "content": {
                           "type": "STRING",
                           "value": "mutating"
+                        },
+                        "named": true,
+                        "value": "identifier"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "STRING",
+                          "value": "shared"
                         },
                         "named": true,
                         "value": "identifier"
@@ -2528,44 +3505,18 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "SEQ",
+                  "type": "CHOICE",
                   "members": [
                     {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "SYMBOL",
-                          "name": "parameter_declaration"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "variadic_parameter_declaration"
-                        }
-                      ]
+                      "type": "SYMBOL",
+                      "name": "_named_parameters"
                     },
                     {
-                      "type": "REPEAT",
+                      "type": "PREC_DYNAMIC",
+                      "value": -6,
                       "content": {
-                        "type": "SEQ",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": ","
-                          },
-                          {
-                            "type": "CHOICE",
-                            "members": [
-                              {
-                                "type": "SYMBOL",
-                                "name": "parameter_declaration"
-                              },
-                              {
-                                "type": "SYMBOL",
-                                "name": "variadic_parameter_declaration"
-                              }
-                            ]
-                          }
-                        ]
+                        "type": "SYMBOL",
+                        "name": "_unnamed_parameters"
                       }
                     }
                   ]
@@ -2595,127 +3546,369 @@
         }
       ]
     },
-    "parameter_declaration": {
-      "type": "CHOICE",
+    "_typed_parameter_list": {
+      "type": "SEQ",
       "members": [
         {
-          "type": "SEQ",
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "CHOICE",
           "members": [
             {
               "type": "SEQ",
               "members": [
                 {
-                  "type": "FIELD",
-                  "name": "name",
-                  "content": {
-                    "type": "CHOICE",
-                    "members": [
-                      {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "PREC_DYNAMIC",
+                      "value": -6,
+                      "content": {
                         "type": "SYMBOL",
-                        "name": "identifier"
-                      },
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "STRING",
-                          "value": "unsafe"
-                        },
-                        "named": true,
-                        "value": "identifier"
-                      },
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "STRING",
-                          "value": "mutating"
-                        },
-                        "named": true,
-                        "value": "identifier"
+                        "name": "_named_parameters"
                       }
-                    ]
-                  }
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_unnamed_parameters"
+                    }
+                  ]
                 },
                 {
-                  "type": "REPEAT",
-                  "content": {
-                    "type": "SEQ",
-                    "members": [
-                      {
-                        "type": "STRING",
-                        "value": ","
-                      },
-                      {
-                        "type": "FIELD",
-                        "name": "name",
-                        "content": {
-                          "type": "CHOICE",
-                          "members": [
-                            {
-                              "type": "SYMBOL",
-                              "name": "identifier"
-                            },
-                            {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "STRING",
-                                "value": "unsafe"
-                              },
-                              "named": true,
-                              "value": "identifier"
-                            },
-                            {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "STRING",
-                                "value": "mutating"
-                              },
-                              "named": true,
-                              "value": "identifier"
-                            }
-                          ]
-                        }
-                      }
-                    ]
-                  }
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": ","
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
                 }
               ]
             },
             {
-              "type": "CHOICE",
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
+    },
+    "_result_list": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
               "members": [
                 {
-                  "type": "FIELD",
-                  "name": "mode",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "mode"
-                  }
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "PREC_DYNAMIC",
+                      "value": -6,
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_named_parameters"
+                      }
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_unnamed_results"
+                    }
+                  ]
                 },
                 {
-                  "type": "BLANK"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": ","
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
                 }
               ]
             },
             {
-              "type": "FIELD",
-              "name": "type",
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
+    },
+    "_unnamed_results": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_unnamed_parameter"
+          },
+          "named": true,
+          "value": "parameter_declaration"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": ","
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_unnamed_parameter"
+                },
+                "named": true,
+                "value": "parameter_declaration"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "_named_parameters": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "parameter_declaration"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "variadic_parameter_declaration"
+            }
+          ]
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": ","
+              },
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "parameter_declaration"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "variadic_parameter_declaration"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "_unnamed_parameters": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
               "content": {
                 "type": "SYMBOL",
-                "name": "_type"
+                "name": "_unnamed_parameter"
+              },
+              "named": true,
+              "value": "parameter_declaration"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_unnamed_variadic_parameter"
+              },
+              "named": true,
+              "value": "variadic_parameter_declaration"
+            }
+          ]
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": ","
+              },
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_unnamed_parameter"
+                    },
+                    "named": true,
+                    "value": "parameter_declaration"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_unnamed_variadic_parameter"
+                    },
+                    "named": true,
+                    "value": "variadic_parameter_declaration"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "parameter_declaration": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "name",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "STRING",
+                      "value": "unsafe"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "STRING",
+                      "value": "mutating"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_shared_name"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": ","
+                  },
+                  {
+                    "type": "FIELD",
+                    "name": "name",
+                    "content": {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "identifier"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "STRING",
+                            "value": "unsafe"
+                          },
+                          "named": true,
+                          "value": "identifier"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "STRING",
+                            "value": "mutating"
+                          },
+                          "named": true,
+                          "value": "identifier"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_shared_name"
+                        }
+                      ]
+                    }
+                  }
+                ]
               }
             }
           ]
         },
         {
-          "type": "PREC_DYNAMIC",
-          "value": -1,
-          "content": {
-            "type": "FIELD",
-            "name": "type",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_type"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "mode",
+              "content": {
+                "type": "SYMBOL",
+                "name": "mode"
+              }
+            },
+            {
+              "type": "BLANK"
             }
+          ]
+        },
+        {
+          "type": "FIELD",
+          "name": "type",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_type"
           }
         }
       ]
@@ -2724,107 +3917,102 @@
       "type": "SEQ",
       "members": [
         {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "name",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "STRING",
+                      "value": "unsafe"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "STRING",
+                      "value": "mutating"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_shared_name"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": ","
+                  },
+                  {
+                    "type": "FIELD",
+                    "name": "name",
+                    "content": {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "identifier"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "STRING",
+                            "value": "unsafe"
+                          },
+                          "named": true,
+                          "value": "identifier"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "STRING",
+                            "value": "mutating"
+                          },
+                          "named": true,
+                          "value": "identifier"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_shared_name"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
           "type": "CHOICE",
           "members": [
             {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "FIELD",
-                      "name": "name",
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "SYMBOL",
-                            "name": "identifier"
-                          },
-                          {
-                            "type": "ALIAS",
-                            "content": {
-                              "type": "STRING",
-                              "value": "unsafe"
-                            },
-                            "named": true,
-                            "value": "identifier"
-                          },
-                          {
-                            "type": "ALIAS",
-                            "content": {
-                              "type": "STRING",
-                              "value": "mutating"
-                            },
-                            "named": true,
-                            "value": "identifier"
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "REPEAT",
-                      "content": {
-                        "type": "SEQ",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": ","
-                          },
-                          {
-                            "type": "FIELD",
-                            "name": "name",
-                            "content": {
-                              "type": "CHOICE",
-                              "members": [
-                                {
-                                  "type": "SYMBOL",
-                                  "name": "identifier"
-                                },
-                                {
-                                  "type": "ALIAS",
-                                  "content": {
-                                    "type": "STRING",
-                                    "value": "unsafe"
-                                  },
-                                  "named": true,
-                                  "value": "identifier"
-                                },
-                                {
-                                  "type": "ALIAS",
-                                  "content": {
-                                    "type": "STRING",
-                                    "value": "mutating"
-                                  },
-                                  "named": true,
-                                  "value": "identifier"
-                                }
-                              ]
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  ]
-                },
-                {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "FIELD",
-                      "name": "mode",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "mode"
-                      }
-                    },
-                    {
-                      "type": "BLANK"
-                    }
-                  ]
-                }
-              ]
+              "type": "FIELD",
+              "name": "mode",
+              "content": {
+                "type": "SYMBOL",
+                "name": "mode"
+              }
             },
             {
               "type": "BLANK"
@@ -2844,6 +4032,44 @@
           }
         }
       ]
+    },
+    "_unnamed_parameter": {
+      "type": "FIELD",
+      "name": "type",
+      "content": {
+        "type": "SYMBOL",
+        "name": "_type"
+      }
+    },
+    "_unnamed_variadic_parameter": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "..."
+        },
+        {
+          "type": "FIELD",
+          "name": "type",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_type"
+          }
+        }
+      ]
+    },
+    "_shared_name": {
+      "type": "PREC_DYNAMIC",
+      "value": -4,
+      "content": {
+        "type": "ALIAS",
+        "content": {
+          "type": "STRING",
+          "value": "shared"
+        },
+        "named": true,
+        "value": "identifier"
+      }
     },
     "_type": {
       "type": "CHOICE",
@@ -3023,19 +4249,6 @@
         {
           "type": "SYMBOL",
           "name": "qualified_type"
-        },
-        {
-          "type": "PREC",
-          "value": 1,
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "STRING",
-              "value": "shared"
-            },
-            "named": true,
-            "value": "type_identifier"
-          }
         }
       ]
     },
@@ -3278,8 +4491,13 @@
                 "type": "FIELD",
                 "name": "parameters",
                 "content": {
-                  "type": "SYMBOL",
-                  "name": "parameter_list"
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_typed_parameter_list"
+                  },
+                  "named": true,
+                  "value": "parameter_list"
                 }
               },
               {
@@ -3292,8 +4510,13 @@
                       "type": "CHOICE",
                       "members": [
                         {
-                          "type": "SYMBOL",
-                          "name": "parameter_list"
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_typed_parameter_list"
+                          },
+                          "named": true,
+                          "value": "parameter_list"
                         },
                         {
                           "type": "SYMBOL",
@@ -3343,7 +4566,7 @@
                         "value": "from"
                       },
                       {
-                        "type": "SEQ",
+                        "type": "CHOICE",
                         "members": [
                           {
                             "type": "FIELD",
@@ -3351,6 +4574,18 @@
                             "content": {
                               "type": "SEQ",
                               "members": [
+                                {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "STRING",
+                                      "value": "&"
+                                    },
+                                    {
+                                      "type": "BLANK"
+                                    }
+                                  ]
+                                },
                                 {
                                   "type": "CHOICE",
                                   "members": [
@@ -3372,6 +4607,15 @@
                                       "content": {
                                         "type": "STRING",
                                         "value": "mutating"
+                                      },
+                                      "named": true,
+                                      "value": "identifier"
+                                    },
+                                    {
+                                      "type": "ALIAS",
+                                      "content": {
+                                        "type": "STRING",
+                                        "value": "shared"
                                       },
                                       "named": true,
                                       "value": "identifier"
@@ -3411,6 +4655,15 @@
                                             },
                                             "named": true,
                                             "value": "identifier"
+                                          },
+                                          {
+                                            "type": "ALIAS",
+                                            "content": {
+                                              "type": "STRING",
+                                              "value": "shared"
+                                            },
+                                            "named": true,
+                                            "value": "identifier"
                                           }
                                         ]
                                       }
@@ -3421,91 +4674,256 @@
                             }
                           },
                           {
-                            "type": "REPEAT",
-                            "content": {
-                              "type": "SEQ",
-                              "members": [
-                                {
-                                  "type": "STRING",
-                                  "value": ","
-                                },
-                                {
-                                  "type": "FIELD",
-                                  "name": "from",
-                                  "content": {
-                                    "type": "SEQ",
-                                    "members": [
-                                      {
-                                        "type": "CHOICE",
-                                        "members": [
-                                          {
-                                            "type": "SYMBOL",
-                                            "name": "identifier"
-                                          },
-                                          {
-                                            "type": "ALIAS",
-                                            "content": {
-                                              "type": "STRING",
-                                              "value": "unsafe"
-                                            },
-                                            "named": true,
-                                            "value": "identifier"
-                                          },
-                                          {
-                                            "type": "ALIAS",
-                                            "content": {
-                                              "type": "STRING",
-                                              "value": "mutating"
-                                            },
-                                            "named": true,
-                                            "value": "identifier"
-                                          }
-                                        ]
-                                      },
-                                      {
-                                        "type": "REPEAT",
-                                        "content": {
-                                          "type": "SEQ",
+                            "type": "SEQ",
+                            "members": [
+                              {
+                                "type": "STRING",
+                                "value": "("
+                              },
+                              {
+                                "type": "SEQ",
+                                "members": [
+                                  {
+                                    "type": "FIELD",
+                                    "name": "from",
+                                    "content": {
+                                      "type": "SEQ",
+                                      "members": [
+                                        {
+                                          "type": "CHOICE",
                                           "members": [
                                             {
                                               "type": "STRING",
-                                              "value": "."
+                                              "value": "&"
                                             },
                                             {
-                                              "type": "CHOICE",
-                                              "members": [
-                                                {
-                                                  "type": "SYMBOL",
-                                                  "name": "identifier"
-                                                },
-                                                {
-                                                  "type": "ALIAS",
-                                                  "content": {
-                                                    "type": "STRING",
-                                                    "value": "unsafe"
-                                                  },
-                                                  "named": true,
-                                                  "value": "identifier"
-                                                },
-                                                {
-                                                  "type": "ALIAS",
-                                                  "content": {
-                                                    "type": "STRING",
-                                                    "value": "mutating"
-                                                  },
-                                                  "named": true,
-                                                  "value": "identifier"
-                                                }
-                                              ]
+                                              "type": "BLANK"
                                             }
                                           ]
+                                        },
+                                        {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "unsafe"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "mutating"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "shared"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "REPEAT",
+                                          "content": {
+                                            "type": "SEQ",
+                                            "members": [
+                                              {
+                                                "type": "STRING",
+                                                "value": "."
+                                              },
+                                              {
+                                                "type": "CHOICE",
+                                                "members": [
+                                                  {
+                                                    "type": "SYMBOL",
+                                                    "name": "identifier"
+                                                  },
+                                                  {
+                                                    "type": "ALIAS",
+                                                    "content": {
+                                                      "type": "STRING",
+                                                      "value": "unsafe"
+                                                    },
+                                                    "named": true,
+                                                    "value": "identifier"
+                                                  },
+                                                  {
+                                                    "type": "ALIAS",
+                                                    "content": {
+                                                      "type": "STRING",
+                                                      "value": "mutating"
+                                                    },
+                                                    "named": true,
+                                                    "value": "identifier"
+                                                  },
+                                                  {
+                                                    "type": "ALIAS",
+                                                    "content": {
+                                                      "type": "STRING",
+                                                      "value": "shared"
+                                                    },
+                                                    "named": true,
+                                                    "value": "identifier"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
                                         }
-                                      }
-                                    ]
+                                      ]
+                                    }
+                                  },
+                                  {
+                                    "type": "REPEAT",
+                                    "content": {
+                                      "type": "SEQ",
+                                      "members": [
+                                        {
+                                          "type": "STRING",
+                                          "value": ","
+                                        },
+                                        {
+                                          "type": "FIELD",
+                                          "name": "from",
+                                          "content": {
+                                            "type": "SEQ",
+                                            "members": [
+                                              {
+                                                "type": "CHOICE",
+                                                "members": [
+                                                  {
+                                                    "type": "STRING",
+                                                    "value": "&"
+                                                  },
+                                                  {
+                                                    "type": "BLANK"
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "type": "CHOICE",
+                                                "members": [
+                                                  {
+                                                    "type": "SYMBOL",
+                                                    "name": "identifier"
+                                                  },
+                                                  {
+                                                    "type": "ALIAS",
+                                                    "content": {
+                                                      "type": "STRING",
+                                                      "value": "unsafe"
+                                                    },
+                                                    "named": true,
+                                                    "value": "identifier"
+                                                  },
+                                                  {
+                                                    "type": "ALIAS",
+                                                    "content": {
+                                                      "type": "STRING",
+                                                      "value": "mutating"
+                                                    },
+                                                    "named": true,
+                                                    "value": "identifier"
+                                                  },
+                                                  {
+                                                    "type": "ALIAS",
+                                                    "content": {
+                                                      "type": "STRING",
+                                                      "value": "shared"
+                                                    },
+                                                    "named": true,
+                                                    "value": "identifier"
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "type": "REPEAT",
+                                                "content": {
+                                                  "type": "SEQ",
+                                                  "members": [
+                                                    {
+                                                      "type": "STRING",
+                                                      "value": "."
+                                                    },
+                                                    {
+                                                      "type": "CHOICE",
+                                                      "members": [
+                                                        {
+                                                          "type": "SYMBOL",
+                                                          "name": "identifier"
+                                                        },
+                                                        {
+                                                          "type": "ALIAS",
+                                                          "content": {
+                                                            "type": "STRING",
+                                                            "value": "unsafe"
+                                                          },
+                                                          "named": true,
+                                                          "value": "identifier"
+                                                        },
+                                                        {
+                                                          "type": "ALIAS",
+                                                          "content": {
+                                                            "type": "STRING",
+                                                            "value": "mutating"
+                                                          },
+                                                          "named": true,
+                                                          "value": "identifier"
+                                                        },
+                                                        {
+                                                          "type": "ALIAS",
+                                                          "content": {
+                                                            "type": "STRING",
+                                                            "value": "shared"
+                                                          },
+                                                          "named": true,
+                                                          "value": "identifier"
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      ]
+                                    }
                                   }
-                                }
-                              ]
-                            }
+                                ]
+                              },
+                              {
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "STRING",
+                                    "value": ","
+                                  },
+                                  {
+                                    "type": "BLANK"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "STRING",
+                                "value": ")"
+                              }
+                            ]
                           }
                         ]
                       }
@@ -3520,7 +4938,7 @@
           },
           {
             "type": "PREC_DYNAMIC",
-            "value": 2,
+            "value": 10,
             "content": {
               "type": "SEQ",
               "members": [
@@ -3545,8 +4963,13 @@
                   "type": "FIELD",
                   "name": "parameters",
                   "content": {
-                    "type": "SYMBOL",
-                    "name": "parameter_list"
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_typed_parameter_list"
+                    },
+                    "named": true,
+                    "value": "parameter_list"
                   }
                 },
                 {
@@ -3559,8 +4982,13 @@
                         "type": "CHOICE",
                         "members": [
                           {
-                            "type": "SYMBOL",
-                            "name": "parameter_list"
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_typed_parameter_list"
+                            },
+                            "named": true,
+                            "value": "parameter_list"
                           },
                           {
                             "type": "SYMBOL",
@@ -3610,7 +5038,7 @@
                           "value": "from"
                         },
                         {
-                          "type": "SEQ",
+                          "type": "CHOICE",
                           "members": [
                             {
                               "type": "FIELD",
@@ -3618,6 +5046,18 @@
                               "content": {
                                 "type": "SEQ",
                                 "members": [
+                                  {
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "STRING",
+                                        "value": "&"
+                                      },
+                                      {
+                                        "type": "BLANK"
+                                      }
+                                    ]
+                                  },
                                   {
                                     "type": "CHOICE",
                                     "members": [
@@ -3639,6 +5079,15 @@
                                         "content": {
                                           "type": "STRING",
                                           "value": "mutating"
+                                        },
+                                        "named": true,
+                                        "value": "identifier"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "STRING",
+                                          "value": "shared"
                                         },
                                         "named": true,
                                         "value": "identifier"
@@ -3678,6 +5127,15 @@
                                               },
                                               "named": true,
                                               "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "shared"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
                                             }
                                           ]
                                         }
@@ -3688,91 +5146,256 @@
                               }
                             },
                             {
-                              "type": "REPEAT",
-                              "content": {
-                                "type": "SEQ",
-                                "members": [
-                                  {
-                                    "type": "STRING",
-                                    "value": ","
-                                  },
-                                  {
-                                    "type": "FIELD",
-                                    "name": "from",
-                                    "content": {
-                                      "type": "SEQ",
-                                      "members": [
-                                        {
-                                          "type": "CHOICE",
-                                          "members": [
-                                            {
-                                              "type": "SYMBOL",
-                                              "name": "identifier"
-                                            },
-                                            {
-                                              "type": "ALIAS",
-                                              "content": {
-                                                "type": "STRING",
-                                                "value": "unsafe"
-                                              },
-                                              "named": true,
-                                              "value": "identifier"
-                                            },
-                                            {
-                                              "type": "ALIAS",
-                                              "content": {
-                                                "type": "STRING",
-                                                "value": "mutating"
-                                              },
-                                              "named": true,
-                                              "value": "identifier"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "type": "REPEAT",
-                                          "content": {
-                                            "type": "SEQ",
+                              "type": "SEQ",
+                              "members": [
+                                {
+                                  "type": "STRING",
+                                  "value": "("
+                                },
+                                {
+                                  "type": "SEQ",
+                                  "members": [
+                                    {
+                                      "type": "FIELD",
+                                      "name": "from",
+                                      "content": {
+                                        "type": "SEQ",
+                                        "members": [
+                                          {
+                                            "type": "CHOICE",
                                             "members": [
                                               {
                                                 "type": "STRING",
-                                                "value": "."
+                                                "value": "&"
                                               },
                                               {
-                                                "type": "CHOICE",
-                                                "members": [
-                                                  {
-                                                    "type": "SYMBOL",
-                                                    "name": "identifier"
-                                                  },
-                                                  {
-                                                    "type": "ALIAS",
-                                                    "content": {
-                                                      "type": "STRING",
-                                                      "value": "unsafe"
-                                                    },
-                                                    "named": true,
-                                                    "value": "identifier"
-                                                  },
-                                                  {
-                                                    "type": "ALIAS",
-                                                    "content": {
-                                                      "type": "STRING",
-                                                      "value": "mutating"
-                                                    },
-                                                    "named": true,
-                                                    "value": "identifier"
-                                                  }
-                                                ]
+                                                "type": "BLANK"
                                               }
                                             ]
+                                          },
+                                          {
+                                            "type": "CHOICE",
+                                            "members": [
+                                              {
+                                                "type": "SYMBOL",
+                                                "name": "identifier"
+                                              },
+                                              {
+                                                "type": "ALIAS",
+                                                "content": {
+                                                  "type": "STRING",
+                                                  "value": "unsafe"
+                                                },
+                                                "named": true,
+                                                "value": "identifier"
+                                              },
+                                              {
+                                                "type": "ALIAS",
+                                                "content": {
+                                                  "type": "STRING",
+                                                  "value": "mutating"
+                                                },
+                                                "named": true,
+                                                "value": "identifier"
+                                              },
+                                              {
+                                                "type": "ALIAS",
+                                                "content": {
+                                                  "type": "STRING",
+                                                  "value": "shared"
+                                                },
+                                                "named": true,
+                                                "value": "identifier"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "type": "REPEAT",
+                                            "content": {
+                                              "type": "SEQ",
+                                              "members": [
+                                                {
+                                                  "type": "STRING",
+                                                  "value": "."
+                                                },
+                                                {
+                                                  "type": "CHOICE",
+                                                  "members": [
+                                                    {
+                                                      "type": "SYMBOL",
+                                                      "name": "identifier"
+                                                    },
+                                                    {
+                                                      "type": "ALIAS",
+                                                      "content": {
+                                                        "type": "STRING",
+                                                        "value": "unsafe"
+                                                      },
+                                                      "named": true,
+                                                      "value": "identifier"
+                                                    },
+                                                    {
+                                                      "type": "ALIAS",
+                                                      "content": {
+                                                        "type": "STRING",
+                                                        "value": "mutating"
+                                                      },
+                                                      "named": true,
+                                                      "value": "identifier"
+                                                    },
+                                                    {
+                                                      "type": "ALIAS",
+                                                      "content": {
+                                                        "type": "STRING",
+                                                        "value": "shared"
+                                                      },
+                                                      "named": true,
+                                                      "value": "identifier"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
                                           }
-                                        }
-                                      ]
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "type": "REPEAT",
+                                      "content": {
+                                        "type": "SEQ",
+                                        "members": [
+                                          {
+                                            "type": "STRING",
+                                            "value": ","
+                                          },
+                                          {
+                                            "type": "FIELD",
+                                            "name": "from",
+                                            "content": {
+                                              "type": "SEQ",
+                                              "members": [
+                                                {
+                                                  "type": "CHOICE",
+                                                  "members": [
+                                                    {
+                                                      "type": "STRING",
+                                                      "value": "&"
+                                                    },
+                                                    {
+                                                      "type": "BLANK"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "CHOICE",
+                                                  "members": [
+                                                    {
+                                                      "type": "SYMBOL",
+                                                      "name": "identifier"
+                                                    },
+                                                    {
+                                                      "type": "ALIAS",
+                                                      "content": {
+                                                        "type": "STRING",
+                                                        "value": "unsafe"
+                                                      },
+                                                      "named": true,
+                                                      "value": "identifier"
+                                                    },
+                                                    {
+                                                      "type": "ALIAS",
+                                                      "content": {
+                                                        "type": "STRING",
+                                                        "value": "mutating"
+                                                      },
+                                                      "named": true,
+                                                      "value": "identifier"
+                                                    },
+                                                    {
+                                                      "type": "ALIAS",
+                                                      "content": {
+                                                        "type": "STRING",
+                                                        "value": "shared"
+                                                      },
+                                                      "named": true,
+                                                      "value": "identifier"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "REPEAT",
+                                                  "content": {
+                                                    "type": "SEQ",
+                                                    "members": [
+                                                      {
+                                                        "type": "STRING",
+                                                        "value": "."
+                                                      },
+                                                      {
+                                                        "type": "CHOICE",
+                                                        "members": [
+                                                          {
+                                                            "type": "SYMBOL",
+                                                            "name": "identifier"
+                                                          },
+                                                          {
+                                                            "type": "ALIAS",
+                                                            "content": {
+                                                              "type": "STRING",
+                                                              "value": "unsafe"
+                                                            },
+                                                            "named": true,
+                                                            "value": "identifier"
+                                                          },
+                                                          {
+                                                            "type": "ALIAS",
+                                                            "content": {
+                                                              "type": "STRING",
+                                                              "value": "mutating"
+                                                            },
+                                                            "named": true,
+                                                            "value": "identifier"
+                                                          },
+                                                          {
+                                                            "type": "ALIAS",
+                                                            "content": {
+                                                              "type": "STRING",
+                                                              "value": "shared"
+                                                            },
+                                                            "named": true,
+                                                            "value": "identifier"
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        ]
+                                      }
                                     }
-                                  }
-                                ]
-                              }
+                                  ]
+                                },
+                                {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "STRING",
+                                      "value": ","
+                                    },
+                                    {
+                                      "type": "BLANK"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "STRING",
+                                  "value": ")"
+                                }
+                              ]
                             }
                           ]
                         }
@@ -4031,8 +5654,13 @@
           "type": "FIELD",
           "name": "parameters",
           "content": {
-            "type": "SYMBOL",
-            "name": "parameter_list"
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_typed_parameter_list"
+            },
+            "named": true,
+            "value": "parameter_list"
           }
         },
         {
@@ -4045,8 +5673,13 @@
                 "type": "CHOICE",
                 "members": [
                   {
-                    "type": "SYMBOL",
-                    "name": "parameter_list"
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_typed_parameter_list"
+                    },
+                    "named": true,
+                    "value": "parameter_list"
                   },
                   {
                     "type": "SYMBOL",
@@ -4096,7 +5729,7 @@
                   "value": "from"
                 },
                 {
-                  "type": "SEQ",
+                  "type": "CHOICE",
                   "members": [
                     {
                       "type": "FIELD",
@@ -4104,6 +5737,18 @@
                       "content": {
                         "type": "SEQ",
                         "members": [
+                          {
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "STRING",
+                                "value": "&"
+                              },
+                              {
+                                "type": "BLANK"
+                              }
+                            ]
+                          },
                           {
                             "type": "CHOICE",
                             "members": [
@@ -4125,6 +5770,15 @@
                                 "content": {
                                   "type": "STRING",
                                   "value": "mutating"
+                                },
+                                "named": true,
+                                "value": "identifier"
+                              },
+                              {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "STRING",
+                                  "value": "shared"
                                 },
                                 "named": true,
                                 "value": "identifier"
@@ -4164,6 +5818,15 @@
                                       },
                                       "named": true,
                                       "value": "identifier"
+                                    },
+                                    {
+                                      "type": "ALIAS",
+                                      "content": {
+                                        "type": "STRING",
+                                        "value": "shared"
+                                      },
+                                      "named": true,
+                                      "value": "identifier"
                                     }
                                   ]
                                 }
@@ -4174,91 +5837,256 @@
                       }
                     },
                     {
-                      "type": "REPEAT",
-                      "content": {
-                        "type": "SEQ",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": ","
-                          },
-                          {
-                            "type": "FIELD",
-                            "name": "from",
-                            "content": {
-                              "type": "SEQ",
-                              "members": [
-                                {
-                                  "type": "CHOICE",
-                                  "members": [
-                                    {
-                                      "type": "SYMBOL",
-                                      "name": "identifier"
-                                    },
-                                    {
-                                      "type": "ALIAS",
-                                      "content": {
-                                        "type": "STRING",
-                                        "value": "unsafe"
-                                      },
-                                      "named": true,
-                                      "value": "identifier"
-                                    },
-                                    {
-                                      "type": "ALIAS",
-                                      "content": {
-                                        "type": "STRING",
-                                        "value": "mutating"
-                                      },
-                                      "named": true,
-                                      "value": "identifier"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "REPEAT",
-                                  "content": {
-                                    "type": "SEQ",
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "STRING",
+                          "value": "("
+                        },
+                        {
+                          "type": "SEQ",
+                          "members": [
+                            {
+                              "type": "FIELD",
+                              "name": "from",
+                              "content": {
+                                "type": "SEQ",
+                                "members": [
+                                  {
+                                    "type": "CHOICE",
                                     "members": [
                                       {
                                         "type": "STRING",
-                                        "value": "."
+                                        "value": "&"
                                       },
                                       {
-                                        "type": "CHOICE",
-                                        "members": [
-                                          {
-                                            "type": "SYMBOL",
-                                            "name": "identifier"
-                                          },
-                                          {
-                                            "type": "ALIAS",
-                                            "content": {
-                                              "type": "STRING",
-                                              "value": "unsafe"
-                                            },
-                                            "named": true,
-                                            "value": "identifier"
-                                          },
-                                          {
-                                            "type": "ALIAS",
-                                            "content": {
-                                              "type": "STRING",
-                                              "value": "mutating"
-                                            },
-                                            "named": true,
-                                            "value": "identifier"
-                                          }
-                                        ]
+                                        "type": "BLANK"
                                       }
                                     ]
+                                  },
+                                  {
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "SYMBOL",
+                                        "name": "identifier"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "STRING",
+                                          "value": "unsafe"
+                                        },
+                                        "named": true,
+                                        "value": "identifier"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "STRING",
+                                          "value": "mutating"
+                                        },
+                                        "named": true,
+                                        "value": "identifier"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "STRING",
+                                          "value": "shared"
+                                        },
+                                        "named": true,
+                                        "value": "identifier"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "REPEAT",
+                                    "content": {
+                                      "type": "SEQ",
+                                      "members": [
+                                        {
+                                          "type": "STRING",
+                                          "value": "."
+                                        },
+                                        {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "unsafe"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "mutating"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "shared"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
                                   }
-                                }
-                              ]
+                                ]
+                              }
+                            },
+                            {
+                              "type": "REPEAT",
+                              "content": {
+                                "type": "SEQ",
+                                "members": [
+                                  {
+                                    "type": "STRING",
+                                    "value": ","
+                                  },
+                                  {
+                                    "type": "FIELD",
+                                    "name": "from",
+                                    "content": {
+                                      "type": "SEQ",
+                                      "members": [
+                                        {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "STRING",
+                                              "value": "&"
+                                            },
+                                            {
+                                              "type": "BLANK"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "unsafe"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "mutating"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "shared"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "REPEAT",
+                                          "content": {
+                                            "type": "SEQ",
+                                            "members": [
+                                              {
+                                                "type": "STRING",
+                                                "value": "."
+                                              },
+                                              {
+                                                "type": "CHOICE",
+                                                "members": [
+                                                  {
+                                                    "type": "SYMBOL",
+                                                    "name": "identifier"
+                                                  },
+                                                  {
+                                                    "type": "ALIAS",
+                                                    "content": {
+                                                      "type": "STRING",
+                                                      "value": "unsafe"
+                                                    },
+                                                    "named": true,
+                                                    "value": "identifier"
+                                                  },
+                                                  {
+                                                    "type": "ALIAS",
+                                                    "content": {
+                                                      "type": "STRING",
+                                                      "value": "mutating"
+                                                    },
+                                                    "named": true,
+                                                    "value": "identifier"
+                                                  },
+                                                  {
+                                                    "type": "ALIAS",
+                                                    "content": {
+                                                      "type": "STRING",
+                                                      "value": "shared"
+                                                    },
+                                                    "named": true,
+                                                    "value": "identifier"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
                             }
-                          }
-                        ]
-                      }
+                          ]
+                        },
+                        {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "STRING",
+                              "value": ","
+                            },
+                            {
+                              "type": "BLANK"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "STRING",
+                          "value": ")"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -6189,6 +8017,15 @@
                             },
                             "named": true,
                             "value": "identifier"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "STRING",
+                              "value": "shared"
+                            },
+                            "named": true,
+                            "value": "identifier"
                           }
                         ]
                       }
@@ -6239,17 +8076,17 @@
               },
               "named": true,
               "value": "identifier"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "STRING",
+                "value": "shared"
+              },
+              "named": true,
+              "value": "identifier"
             }
           ]
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "STRING",
-            "value": "shared"
-          },
-          "named": true,
-          "value": "identifier"
         },
         {
           "type": "SYMBOL",
@@ -6509,6 +8346,14 @@
           "name": "function_type"
         },
         {
+          "type": "PREC_DYNAMIC",
+          "value": -1,
+          "content": {
+            "type": "SYMBOL",
+            "name": "shared_type"
+          }
+        },
+        {
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
@@ -6677,6 +8522,14 @@
                         {
                           "type": "SYMBOL",
                           "name": "_argument_type"
+                        },
+                        {
+                          "type": "PREC_DYNAMIC",
+                          "value": -1,
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "shared_type"
+                          }
                         }
                       ]
                     },
@@ -6699,6 +8552,14 @@
                               {
                                 "type": "SYMBOL",
                                 "name": "_argument_type"
+                              },
+                              {
+                                "type": "PREC_DYNAMIC",
+                                "value": -1,
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "shared_type"
+                                }
                               }
                             ]
                           }
@@ -6947,8 +8808,13 @@
                 "type": "CHOICE",
                 "members": [
                   {
-                    "type": "SYMBOL",
-                    "name": "parameter_list"
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_result_list"
+                    },
+                    "named": true,
+                    "value": "parameter_list"
                   },
                   {
                     "type": "SYMBOL",
@@ -6998,7 +8864,7 @@
                   "value": "from"
                 },
                 {
-                  "type": "SEQ",
+                  "type": "CHOICE",
                   "members": [
                     {
                       "type": "FIELD",
@@ -7006,6 +8872,18 @@
                       "content": {
                         "type": "SEQ",
                         "members": [
+                          {
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "STRING",
+                                "value": "&"
+                              },
+                              {
+                                "type": "BLANK"
+                              }
+                            ]
+                          },
                           {
                             "type": "CHOICE",
                             "members": [
@@ -7027,6 +8905,15 @@
                                 "content": {
                                   "type": "STRING",
                                   "value": "mutating"
+                                },
+                                "named": true,
+                                "value": "identifier"
+                              },
+                              {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "STRING",
+                                  "value": "shared"
                                 },
                                 "named": true,
                                 "value": "identifier"
@@ -7066,6 +8953,15 @@
                                       },
                                       "named": true,
                                       "value": "identifier"
+                                    },
+                                    {
+                                      "type": "ALIAS",
+                                      "content": {
+                                        "type": "STRING",
+                                        "value": "shared"
+                                      },
+                                      "named": true,
+                                      "value": "identifier"
                                     }
                                   ]
                                 }
@@ -7076,91 +8972,256 @@
                       }
                     },
                     {
-                      "type": "REPEAT",
-                      "content": {
-                        "type": "SEQ",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": ","
-                          },
-                          {
-                            "type": "FIELD",
-                            "name": "from",
-                            "content": {
-                              "type": "SEQ",
-                              "members": [
-                                {
-                                  "type": "CHOICE",
-                                  "members": [
-                                    {
-                                      "type": "SYMBOL",
-                                      "name": "identifier"
-                                    },
-                                    {
-                                      "type": "ALIAS",
-                                      "content": {
-                                        "type": "STRING",
-                                        "value": "unsafe"
-                                      },
-                                      "named": true,
-                                      "value": "identifier"
-                                    },
-                                    {
-                                      "type": "ALIAS",
-                                      "content": {
-                                        "type": "STRING",
-                                        "value": "mutating"
-                                      },
-                                      "named": true,
-                                      "value": "identifier"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "REPEAT",
-                                  "content": {
-                                    "type": "SEQ",
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "STRING",
+                          "value": "("
+                        },
+                        {
+                          "type": "SEQ",
+                          "members": [
+                            {
+                              "type": "FIELD",
+                              "name": "from",
+                              "content": {
+                                "type": "SEQ",
+                                "members": [
+                                  {
+                                    "type": "CHOICE",
                                     "members": [
                                       {
                                         "type": "STRING",
-                                        "value": "."
+                                        "value": "&"
                                       },
                                       {
-                                        "type": "CHOICE",
-                                        "members": [
-                                          {
-                                            "type": "SYMBOL",
-                                            "name": "identifier"
-                                          },
-                                          {
-                                            "type": "ALIAS",
-                                            "content": {
-                                              "type": "STRING",
-                                              "value": "unsafe"
-                                            },
-                                            "named": true,
-                                            "value": "identifier"
-                                          },
-                                          {
-                                            "type": "ALIAS",
-                                            "content": {
-                                              "type": "STRING",
-                                              "value": "mutating"
-                                            },
-                                            "named": true,
-                                            "value": "identifier"
-                                          }
-                                        ]
+                                        "type": "BLANK"
                                       }
                                     ]
+                                  },
+                                  {
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "SYMBOL",
+                                        "name": "identifier"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "STRING",
+                                          "value": "unsafe"
+                                        },
+                                        "named": true,
+                                        "value": "identifier"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "STRING",
+                                          "value": "mutating"
+                                        },
+                                        "named": true,
+                                        "value": "identifier"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "STRING",
+                                          "value": "shared"
+                                        },
+                                        "named": true,
+                                        "value": "identifier"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "REPEAT",
+                                    "content": {
+                                      "type": "SEQ",
+                                      "members": [
+                                        {
+                                          "type": "STRING",
+                                          "value": "."
+                                        },
+                                        {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "unsafe"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "mutating"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "shared"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
                                   }
-                                }
-                              ]
+                                ]
+                              }
+                            },
+                            {
+                              "type": "REPEAT",
+                              "content": {
+                                "type": "SEQ",
+                                "members": [
+                                  {
+                                    "type": "STRING",
+                                    "value": ","
+                                  },
+                                  {
+                                    "type": "FIELD",
+                                    "name": "from",
+                                    "content": {
+                                      "type": "SEQ",
+                                      "members": [
+                                        {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "STRING",
+                                              "value": "&"
+                                            },
+                                            {
+                                              "type": "BLANK"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "unsafe"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "mutating"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "shared"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "REPEAT",
+                                          "content": {
+                                            "type": "SEQ",
+                                            "members": [
+                                              {
+                                                "type": "STRING",
+                                                "value": "."
+                                              },
+                                              {
+                                                "type": "CHOICE",
+                                                "members": [
+                                                  {
+                                                    "type": "SYMBOL",
+                                                    "name": "identifier"
+                                                  },
+                                                  {
+                                                    "type": "ALIAS",
+                                                    "content": {
+                                                      "type": "STRING",
+                                                      "value": "unsafe"
+                                                    },
+                                                    "named": true,
+                                                    "value": "identifier"
+                                                  },
+                                                  {
+                                                    "type": "ALIAS",
+                                                    "content": {
+                                                      "type": "STRING",
+                                                      "value": "mutating"
+                                                    },
+                                                    "named": true,
+                                                    "value": "identifier"
+                                                  },
+                                                  {
+                                                    "type": "ALIAS",
+                                                    "content": {
+                                                      "type": "STRING",
+                                                      "value": "shared"
+                                                    },
+                                                    "named": true,
+                                                    "value": "identifier"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
                             }
-                          }
-                        ]
-                      }
+                          ]
+                        },
+                        {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "STRING",
+                              "value": ","
+                            },
+                            {
+                              "type": "BLANK"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "STRING",
+                          "value": ")"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -7370,6 +9431,10 @@
           {
             "type": "STRING",
             "value": "mutating"
+          },
+          {
+            "type": "STRING",
+            "value": "shared"
           }
         ]
       },
@@ -7392,6 +9457,10 @@
           {
             "type": "STRING",
             "value": "mutating"
+          },
+          {
+            "type": "STRING",
+            "value": "shared"
           }
         ]
       },
@@ -7414,6 +9483,10 @@
           {
             "type": "STRING",
             "value": "mutating"
+          },
+          {
+            "type": "STRING",
+            "value": "shared"
           }
         ]
       },
@@ -7436,6 +9509,10 @@
           {
             "type": "STRING",
             "value": "mutating"
+          },
+          {
+            "type": "STRING",
+            "value": "shared"
           }
         ]
       },
@@ -7684,10 +9761,6 @@
   ],
   "conflicts": [
     [
-      "_primary_expression",
-      "shared_type"
-    ],
-    [
       "receiver",
       "_type_identifier"
     ],
@@ -7699,6 +9772,58 @@
       "parameter_declaration",
       "variadic_parameter_declaration",
       "_type_identifier"
+    ],
+    [
+      "shared_type",
+      "_type_identifier"
+    ],
+    [
+      "shared_type",
+      "_type_identifier",
+      "receiver"
+    ],
+    [
+      "shared_type",
+      "_type_identifier",
+      "_primary_expression"
+    ],
+    [
+      "shared_type",
+      "_type_identifier",
+      "_shared_name"
+    ],
+    [
+      "shared_type",
+      "_primary_expression"
+    ],
+    [
+      "shared_type",
+      "_shared_name"
+    ],
+    [
+      "shared_type",
+      "_field_identifier"
+    ],
+    [
+      "shared_type",
+      "_plain_type"
+    ],
+    [
+      "_shared_name",
+      "_type_identifier"
+    ],
+    [
+      "_named_parameters"
+    ],
+    [
+      "_unnamed_parameters"
+    ],
+    [
+      "_unnamed_results"
+    ],
+    [
+      "parameter_list",
+      "_typed_parameter_list"
     ],
     [
       "function_type"
@@ -7718,6 +9843,10 @@
     [
       "_field_identifier",
       "_type_identifier"
+    ],
+    [
+      "_sink",
+      "_sink_type"
     ]
   ],
   "precedences": [],

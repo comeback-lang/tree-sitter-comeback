@@ -300,6 +300,10 @@
           "named": true
         },
         {
+          "type": "shared_type",
+          "named": true
+        },
+        {
           "type": "slice_type",
           "named": true
         },
@@ -1230,6 +1234,10 @@
         "required": false,
         "types": [
           {
+            "type": "&",
+            "named": false
+          },
+          {
             "type": ".",
             "named": false
           },
@@ -1331,6 +1339,16 @@
     "type": "field_declaration",
     "named": true,
     "fields": {
+      "mode": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "mode",
+            "named": true
+          }
+        ]
+      },
       "name": {
         "multiple": true,
         "required": false,
@@ -1547,6 +1565,10 @@
         "required": false,
         "types": [
           {
+            "type": "&",
+            "named": false
+          },
+          {
             "type": ".",
             "named": false
           },
@@ -1714,6 +1736,10 @@
         "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "&",
+            "named": false
+          },
           {
             "type": ".",
             "named": false
@@ -1892,6 +1918,10 @@
         "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "&",
+            "named": false
+          },
           {
             "type": ".",
             "named": false
@@ -2220,6 +2250,10 @@
           },
           {
             "type": "result_type",
+            "named": true
+          },
+          {
+            "type": "shared_type",
             "named": true
           },
           {
@@ -2737,6 +2771,10 @@
         "required": false,
         "types": [
           {
+            "type": "&",
+            "named": false
+          },
+          {
             "type": ".",
             "named": false
           },
@@ -2924,6 +2962,10 @@
         "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "&",
+            "named": false
+          },
           {
             "type": ".",
             "named": false

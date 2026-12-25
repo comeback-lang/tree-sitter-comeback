@@ -22,15 +22,16 @@
 // keyword in two places only, before the block of an UnsafeStmt and before the func of
 // a declaration, and the name of a package nearly everywhere else, so every place
 // where a name may stand reads the word as one (see name). mutating is a keyword
-// only before the func of a function type and is read as a name in the same way.
+// only before the func of a function type and is read as a name in the same way. shared
+// is a keyword only where a type is expected and another type follows it.
 //
 // Forms the compiler does not compile yet. grammar.ebnf lists only what this version of
 // the compiler reads; it reports the other forms of the language as valid comeback that
 // it does not compile yet (E0199). They are read here too, so that a file that holds
 // one is colored as the language has it. Some are Go's, which the specification keeps
-// unchanged: goroutines, channels, select, goto and struct tags. The
-// others are comeback's own, as the specification writes them: shared T, view struct
-// and extern blocking declarations. The comment above each such rule says which.
+// unchanged: goroutines, channels, select, goto and struct tags. One
+// is comeback's own: extern blocking declarations. The comment above each such rule
+// says which.
 
 /* eslint-disable arrow-parens, camelcase, max-len */
 
@@ -80,15 +81,30 @@ module.exports = grammar({
   inline: $ => [$._type_name, $._top_level_declaration, $._string_literal, $._interface_element],
 
   conflicts: $ => [
-    // In an expression, "shared" is the builtin that makes a shared value, and the
-    // start of a shared type only in a conversion: what follows it shows which.
-    [$._primary_expression, $.shared_type],
     // A name followed by "!" is a type, as in (int ! ParseError); the reading as a name
     // followed by a result type that has no value loses by its dynamic precedence.
     [$.receiver, $._type_identifier],
     [$.parameter_declaration, $._type_identifier],
     // An identifier in a parameter list is a name or a type until what follows it shows.
     [$.parameter_declaration, $.variadic_parameter_declaration, $._type_identifier],
+    // shared is a name or the start of a shared type until what follows it shows: a type
+    // named shared with its type arguments, a receiver, a parameter, a method, or an
+    // operand, as that of the builtin that makes a shared value.
+    [$.shared_type, $._type_identifier],
+    [$.shared_type, $._type_identifier, $.receiver],
+    [$.shared_type, $._type_identifier, $._primary_expression],
+    [$.shared_type, $._type_identifier, $._shared_name],
+    [$.shared_type, $._primary_expression],
+    [$.shared_type, $._shared_name],
+    [$.shared_type, $._field_identifier],
+    [$.shared_type, $._plain_type],
+    [$._shared_name, $._type_identifier],
+    // In a parameter list, whether its parameters have names, and whether the list is that
+    // of a function with a body, shows further on: the precedences of the lists decide.
+    [$._named_parameters],
+    [$._unnamed_parameters],
+    [$._unnamed_results],
+    [$.parameter_list, $._typed_parameter_list],
     // (mutating func()) is a parameter of a marked function type, or one named mutating
     // of a function type; the first reading wins by its dynamic precedence.
     [$.function_type],
@@ -101,6 +117,9 @@ module.exports = grammar({
     // In a struct, List[int] embeds a type with its type arguments, and list [4]int is a
     // field of an array type: what follows the brackets shows which.
     [$._field_identifier, $._type_identifier],
+    // In a view struct, sink[int] is a type with its type arguments, and sink [4]int is a
+    // mode before an array type.
+    [$._sink, $._sink_type],
   ],
 
   rules: {
@@ -157,13 +176,12 @@ module.exports = grammar({
     // TypeDecl = "type" ( TypeSpec | "(" { TypeSpec ";" } ")" ) .
     type_declaration: $ => seq('type', choice($.type_spec, $.type_alias, group($, choice($.type_spec, $.type_alias)))),
 
-    // TypeSpec = identifier ( "=" Type | [ TypeParameters ] Type | EnumType ) .
-    // comeback's view struct is read too, and type parameters on an alias, which the
-    // compiler refuses. A type named enum, as in Go code, is still a name: type T enum.
+    // TypeSpec = identifier ( [ TypeParameters ] ( [ "=" ] Type | ViewType ) | EnumType ) .
+    // A type named view or enum, as in Go code, is still a name: type T enum.
     type_spec: $ => seq(
       field('name', $._type_identifier),
       optional(field('type_parameters', $.type_parameter_list)),
-      field('type', choice($._type, $.view_struct_type, $.enum_type, alias('enum', $.type_identifier))),
+      field('type', choice($._type, $.view_struct_type, $.enum_type, alias(choice('view', 'enum'), $.type_identifier))),
     ),
     type_alias: $ => seq(
       field('name', $._type_identifier),
@@ -172,8 +190,29 @@ module.exports = grammar({
       field('type', $._type),
     ),
 
-    // comeback's view struct: "view" StructType, a struct that may hold borrows.
-    view_struct_type: $ => seq('view', field('struct', $.struct_type)),
+    // comeback's view struct, a struct that holds borrows:
+    // ViewType  = "view" "struct" "{" { ViewField ";" } "}" .
+    // ViewField = IdentifierList [ "sink" ] Type .
+    view_struct_type: $ => seq('view', field('struct', alias($._view_struct, $.struct_type))),
+    _view_struct: $ => seq('struct', alias($._view_fields, $.field_declaration_list)),
+    _view_fields: $ => block($, alias($._view_field, $.field_declaration)),
+    // An embedded field, which a view cannot have, is read too.
+    _view_field: $ => choice(
+      seq(
+        commaSep1(field('name', $._field_identifier)),
+        choice(
+          seq(optional(field('mode', alias($._sink, $.mode))), field('type', $._type)),
+          field('type', choice(alias('sink', $.type_identifier), alias($._sink_type, $.generic_type))),
+        ),
+      ),
+      field('type', choice($._type_name, $.generic_type)),
+    ),
+    // A type named sink, as in Go code, is still a name: x sink, x sink[int].
+    _sink: _ => 'sink',
+    _sink_type: $ => prec.dynamic(1, seq(
+      field('type', alias('sink', $.type_identifier)),
+      field('type_arguments', $.type_arguments),
+    )),
 
     // comeback's closed enum (specification, Enums), a type whose only values are the
     // members of its block:
@@ -274,27 +313,41 @@ module.exports = grammar({
 
     // Parameters = "(" [ ParameterList [ "," ] ] ")" .
     // ParameterList = ParameterDecl { "," ParameterDecl } .
+    // Each parameter of a list has a name, or none has.
+    //
+    // (shared Config) is a parameter named shared, or one without a name of a shared type.
+    // The compiler reads a name in a function with a body, unless the name would stand
+    // there twice, and a type in the type of a function, in the method of an interface and
+    // in a list of results. The dynamic precedences say so: a list without names costs 6 in
+    // the first, and one with names 6 in the others, while each name shared costs 4.
     parameter_list: $ => seq(
       '(',
-      optional(seq(
-        commaSep1(choice($.parameter_declaration, $.variadic_parameter_declaration)),
-        optional(','),
-      )),
+      optional(seq(choice($._named_parameters, prec.dynamic(-6, $._unnamed_parameters)), optional(','))),
       ')',
     ),
+    _typed_parameter_list: $ => seq(
+      '(',
+      optional(seq(choice(prec.dynamic(-6, $._named_parameters), $._unnamed_parameters), optional(','))),
+      ')',
+    ),
+    _result_list: $ => seq(
+      '(',
+      optional(seq(choice(prec.dynamic(-6, $._named_parameters), $._unnamed_results), optional(','))),
+      ')',
+    ),
+    _unnamed_results: $ => commaSep1(alias($._unnamed_parameter, $.parameter_declaration)),
+    _named_parameters: $ => commaSep1(choice($.parameter_declaration, $.variadic_parameter_declaration)),
+    _unnamed_parameters: $ => commaSep1(choice(
+      alias($._unnamed_parameter, $.parameter_declaration),
+      alias($._unnamed_variadic_parameter, $.variadic_parameter_declaration),
+    )),
 
     // ParameterDecl = [ IdentifierList [ Mode ] ] [ "..." ] Type .
-    // (a, b int) is read as two names and a type, or as a type, a name and a type; a
-    // parameter without a name loses, so that the first reading wins.
-    parameter_declaration: $ => choice(
-      seq(commaSep1(field('name', name($))), optional(field('mode', $.mode)), field('type', $._type)),
-      prec.dynamic(-1, field('type', $._type)),
-    ),
-    variadic_parameter_declaration: $ => seq(
-      optional(seq(commaSep1(field('name', name($))), optional(field('mode', $.mode)))),
-      '...',
-      field('type', $._type),
-    ),
+    parameter_declaration: $ => seq(...parameterNames($), field('type', $._type)),
+    variadic_parameter_declaration: $ => seq(...parameterNames($), '...', field('type', $._type)),
+    _unnamed_parameter: $ => field('type', $._type),
+    _unnamed_variadic_parameter: $ => seq('...', field('type', $._type)),
+    _shared_name: $ => prec.dynamic(-4, alias('shared', $.identifier)),
 
     // ---- Types
 
@@ -334,13 +387,7 @@ module.exports = grammar({
     parenthesized_type: $ => prec(-1, seq('(', $._type, ')')),
 
     // TypeName = identifier | QualifiedIdent .
-    // shared is a name where no type follows it, as in var x shared, and where "("
-    // follows it, as the compiler reads it: []shared(x) converts to a type named shared.
-    _type_name: $ => choice(
-      $._type_identifier,
-      $.qualified_type,
-      prec(1, alias('shared', $.type_identifier)),
-    ),
+    _type_name: $ => choice($._type_identifier, $.qualified_type),
 
     // A TypeName with its TypeArgs, as in unsafe.Ptr[int].
     // TypeArgs = "[" Type { "," Type } [ "," ] "]" .
@@ -350,7 +397,8 @@ module.exports = grammar({
     ),
     type_arguments: $ => seq('[', commaSep1($._type), optional(','), ']'),
 
-    // comeback's shared type: "shared" CoreType, a value many owners share, counted.
+    // SharedType = "shared" CoreType .
+    // The word is a name where no type follows it, as in var x shared.
     shared_type: $ => seq('shared', field('type', $._core_type)),
 
     // QualifiedIdent = PackageName "." identifier .
@@ -385,8 +433,8 @@ module.exports = grammar({
     // reads it; the dynamic precedence says so. Before func the word is never a name,
     // which the precedence of the two words says.
     function_type: $ => prec.right(choice(
-      seq('func', ...signature($)),
-      prec.dynamic(2, seq(prec(1, seq('mutating', 'func')), ...signature($))),
+      seq('func', ...signature($, $._typed_parameter_list)),
+      prec.dynamic(10, seq(prec(1, seq('mutating', 'func')), ...signature($, $._typed_parameter_list))),
     )),
 
     // Go's ChannelType = ( "chan" [ "<-" ] | "<-" "chan" ) ElementType .
@@ -409,7 +457,7 @@ module.exports = grammar({
     method_elem: $ => seq(
       optional(field('mode', $.mode)),
       field('name', choice($._field_identifier, modeWord($, $.field_identifier))),
-      ...signature($),
+      ...signature($, $._typed_parameter_list),
     ),
 
     // TypeUnion = TypeTerm { "|" TypeTerm } .
@@ -713,7 +761,6 @@ module.exports = grammar({
     // BasicLit = int_lit | float_lit | rune_lit | string_lit .
     _primary_expression: $ => choice(
       name($),
-      alias('shared', $.identifier),
       $.int_literal,
       $.float_literal,
       $.imaginary_literal,
@@ -769,6 +816,8 @@ module.exports = grammar({
       $._expression,
       $._argument_type,
       $.function_type,
+      // Where an expression goes on behind the word shared, it wins: f[shared * x].
+      prec.dynamic(-1, $.shared_type),
       alias($.argument_result_type, $.result_type),
       // A result in parentheses, as in Keep[(int ! error)]: where an expression in
       // parentheses stands too, as for F[(T)], the expression wins.
@@ -803,7 +852,8 @@ module.exports = grammar({
     argument_list: $ => seq(
       '(',
       optional(seq(
-        commaSep1(choice($._expression, $._argument_type)),
+        // make(shared Point): where an expression goes on behind the word, it wins.
+        commaSep1(choice($._expression, $._argument_type, prec.dynamic(-1, $.shared_type))),
         optional('...'),
         optional(','),
       )),
@@ -889,10 +939,10 @@ module.exports = grammar({
     // identifier = letter { letter | unicode_digit } .
     // The word unsafe is a name in each of these too (see name).
     identifier: _ => /[_\p{L}][_\p{L}\p{Nd}]*/,
-    _type_identifier: $ => alias(choice($.identifier, 'unsafe', 'mutating'), $.type_identifier),
-    _field_identifier: $ => alias(choice($.identifier, 'unsafe', 'mutating'), $.field_identifier),
-    _package_identifier: $ => alias(choice($.identifier, 'unsafe', 'mutating'), $.package_identifier),
-    _label_name: $ => alias(choice($.identifier, 'unsafe', 'mutating'), $.label_name),
+    _type_identifier: $ => alias(choice($.identifier, 'unsafe', 'mutating', 'shared'), $.type_identifier),
+    _field_identifier: $ => alias(choice($.identifier, 'unsafe', 'mutating', 'shared'), $.field_identifier),
+    _package_identifier: $ => alias(choice($.identifier, 'unsafe', 'mutating', 'shared'), $.package_identifier),
+    _label_name: $ => alias(choice($.identifier, 'unsafe', 'mutating', 'shared'), $.label_name),
 
     // ---- Literals
 
@@ -955,16 +1005,22 @@ module.exports = grammar({
 });
 
 // signature returns the rules of Signature = Parameters [ Result ] [ "!" PlainType ]
-// [ "from" identifier { "." identifier } { "," identifier { "." identifier } } ], with
-// Result = Parameters | PlainType, to be spread into the rule that has it. The from
-// clause names the parameter that the result borrows from; a list of sources and a
-// part of a parameter are read, and reported by the compiler as not compiled yet.
-function signature($) {
+// [ "from" ( Source | "(" Source { "," Source } [ "," ] ")" ) ], with
+// Result = Parameters | PlainType and Source = [ "&" ] identifier { "." identifier }, to be
+// spread into the rule that has it.
+// The from clause names the parameter that the result borrows from; a list of sources and
+// a part of a parameter are read, and reported by the compiler as not compiled yet.
+// The lists of the type of a function and of a method that an interface lists are read
+// with a rule of their own: see parameter_list.
+function signature($, list) {
+  const parameters = list ? alias(list, $.parameter_list) : $.parameter_list;
+  const results = alias(list || $._result_list, $.parameter_list);
+  const from = field('from', seq(optional('&'), name($), repeat(seq('.', name($)))));
   return [
-    field('parameters', $.parameter_list),
-    optional(field('result', choice($.parameter_list, $._plain_type))),
+    field('parameters', parameters),
+    optional(field('result', choice(results, $._plain_type))),
     optional(seq('!', field('error', $._plain_type))),
-    optional(seq('from', commaSep1(field('from', seq(name($), repeat(seq('.', name($)))))))),
+    optional(seq('from', choice(from, seq('(', commaSep1(from), optional(','), ')')))),
   ];
 }
 
@@ -984,14 +1040,25 @@ function modeWord($, name) {
   return alias(choice('inout', 'sink'), name);
 }
 
-// name returns an identifier, the words unsafe and mutating included. unsafe is a
+// parameterNames returns what stands before the type of a parameter that has a name.
+function parameterNames($) {
+  const one = choice($.identifier, alias('unsafe', $.identifier), alias('mutating', $.identifier), $._shared_name);
+  return [commaSep1(field('name', one)), optional(field('mode', $.mode))];
+}
+
+// name returns an identifier, the words unsafe, mutating and shared included. unsafe is a
 // keyword only before the block of an UnsafeStmt and before the func of a declaration;
 // tree-sitter reads the word as that keyword wherever a name may stand as well, so
 // each such place reads it as a name here: func unsafe(), unsafe := 3, x.unsafe, and
 // the package unsafe. mutating is a keyword only before the func of a function type,
-// and a type may stand nearly everywhere a name may.
+// and shared only before a type, which may stand nearly everywhere a name may.
 function name($) {
-  return choice($.identifier, alias('unsafe', $.identifier), alias('mutating', $.identifier));
+  return choice(
+    $.identifier,
+    alias('unsafe', $.identifier),
+    alias('mutating', $.identifier),
+    alias('shared', $.identifier),
+  );
 }
 
 // commaSep1 returns one or more of a rule, separated by commas.

@@ -107,7 +107,7 @@
   function: (identifier) @function.builtin)
   (#any-of? @function.builtin
     "append" "cap" "clear" "copy" "delete" "len" "make" "max" "min" "new" "panic"
-    "print" "println" "recover" "replace" "swap" "take"))
+    "pop" "print" "println" "recover" "replace" "swap" "take"))
 
 ((call_expression
   function: (identifier) @function.builtin.ownership)
@@ -197,6 +197,9 @@
 
 (type_switch_guard
   borrow: "&" @operator.borrow)
+
+(_
+  from: "&" @operator.borrow)
 
 (binary_expression
   operator: "&" @operator)
