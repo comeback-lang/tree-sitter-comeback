@@ -472,6 +472,15 @@
                       "type": "ALIAS",
                       "content": {
                         "type": "STRING",
+                        "value": "once"
+                      },
+                      "named": true,
+                      "value": "identifier"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "STRING",
                         "value": "shared"
                       },
                       "named": true,
@@ -513,6 +522,15 @@
                             "content": {
                               "type": "STRING",
                               "value": "mutating"
+                            },
+                            "named": true,
+                            "value": "identifier"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "STRING",
+                              "value": "once"
                             },
                             "named": true,
                             "value": "identifier"
@@ -1315,6 +1333,15 @@
                       "type": "ALIAS",
                       "content": {
                         "type": "STRING",
+                        "value": "once"
+                      },
+                      "named": true,
+                      "value": "identifier"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "STRING",
                         "value": "shared"
                       },
                       "named": true,
@@ -1356,6 +1383,15 @@
                             "content": {
                               "type": "STRING",
                               "value": "mutating"
+                            },
+                            "named": true,
+                            "value": "identifier"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "STRING",
+                              "value": "once"
                             },
                             "named": true,
                             "value": "identifier"
@@ -1685,6 +1721,15 @@
                     "type": "ALIAS",
                     "content": {
                       "type": "STRING",
+                      "value": "once"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "STRING",
                       "value": "shared"
                     },
                     "named": true,
@@ -1726,6 +1771,15 @@
                           "content": {
                             "type": "STRING",
                             "value": "mutating"
+                          },
+                          "named": true,
+                          "value": "identifier"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "STRING",
+                            "value": "once"
                           },
                           "named": true,
                           "value": "identifier"
@@ -1885,6 +1939,15 @@
                 "type": "ALIAS",
                 "content": {
                   "type": "STRING",
+                  "value": "once"
+                },
+                "named": true,
+                "value": "identifier"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "STRING",
                   "value": "shared"
                 },
                 "named": true,
@@ -2032,6 +2095,15 @@
                                 "type": "ALIAS",
                                 "content": {
                                   "type": "STRING",
+                                  "value": "once"
+                                },
+                                "named": true,
+                                "value": "identifier"
+                              },
+                              {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "STRING",
                                   "value": "shared"
                                 },
                                 "named": true,
@@ -2069,6 +2141,15 @@
                                       "content": {
                                         "type": "STRING",
                                         "value": "mutating"
+                                      },
+                                      "named": true,
+                                      "value": "identifier"
+                                    },
+                                    {
+                                      "type": "ALIAS",
+                                      "content": {
+                                        "type": "STRING",
+                                        "value": "once"
                                       },
                                       "named": true,
                                       "value": "identifier"
@@ -2147,6 +2228,15 @@
                                         "type": "ALIAS",
                                         "content": {
                                           "type": "STRING",
+                                          "value": "once"
+                                        },
+                                        "named": true,
+                                        "value": "identifier"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "STRING",
                                           "value": "shared"
                                         },
                                         "named": true,
@@ -2184,6 +2274,15 @@
                                               "content": {
                                                 "type": "STRING",
                                                 "value": "mutating"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "once"
                                               },
                                               "named": true,
                                               "value": "identifier"
@@ -2261,6 +2360,15 @@
                                               "type": "ALIAS",
                                               "content": {
                                                 "type": "STRING",
+                                                "value": "once"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
                                                 "value": "shared"
                                               },
                                               "named": true,
@@ -2298,6 +2406,15 @@
                                                     "content": {
                                                       "type": "STRING",
                                                       "value": "mutating"
+                                                    },
+                                                    "named": true,
+                                                    "value": "identifier"
+                                                  },
+                                                  {
+                                                    "type": "ALIAS",
+                                                    "content": {
+                                                      "type": "STRING",
+                                                      "value": "once"
                                                     },
                                                     "named": true,
                                                     "value": "identifier"
@@ -2535,6 +2652,15 @@
                                 "type": "ALIAS",
                                 "content": {
                                   "type": "STRING",
+                                  "value": "once"
+                                },
+                                "named": true,
+                                "value": "identifier"
+                              },
+                              {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "STRING",
                                   "value": "shared"
                                 },
                                 "named": true,
@@ -2572,6 +2698,15 @@
                                       "content": {
                                         "type": "STRING",
                                         "value": "mutating"
+                                      },
+                                      "named": true,
+                                      "value": "identifier"
+                                    },
+                                    {
+                                      "type": "ALIAS",
+                                      "content": {
+                                        "type": "STRING",
+                                        "value": "once"
                                       },
                                       "named": true,
                                       "value": "identifier"
@@ -2650,6 +2785,15 @@
                                         "type": "ALIAS",
                                         "content": {
                                           "type": "STRING",
+                                          "value": "once"
+                                        },
+                                        "named": true,
+                                        "value": "identifier"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "STRING",
                                           "value": "shared"
                                         },
                                         "named": true,
@@ -2687,6 +2831,15 @@
                                               "content": {
                                                 "type": "STRING",
                                                 "value": "mutating"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "once"
                                               },
                                               "named": true,
                                               "value": "identifier"
@@ -2764,6 +2917,15 @@
                                               "type": "ALIAS",
                                               "content": {
                                                 "type": "STRING",
+                                                "value": "once"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
                                                 "value": "shared"
                                               },
                                               "named": true,
@@ -2801,6 +2963,15 @@
                                                     "content": {
                                                       "type": "STRING",
                                                       "value": "mutating"
+                                                    },
+                                                    "named": true,
+                                                    "value": "identifier"
+                                                  },
+                                                  {
+                                                    "type": "ALIAS",
+                                                    "content": {
+                                                      "type": "STRING",
+                                                      "value": "once"
                                                     },
                                                     "named": true,
                                                     "value": "identifier"
@@ -2911,6 +3082,15 @@
                 "content": {
                   "type": "STRING",
                   "value": "mutating"
+                },
+                "named": true,
+                "value": "identifier"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "STRING",
+                  "value": "once"
                 },
                 "named": true,
                 "value": "identifier"
@@ -3050,6 +3230,15 @@
                                 "type": "ALIAS",
                                 "content": {
                                   "type": "STRING",
+                                  "value": "once"
+                                },
+                                "named": true,
+                                "value": "identifier"
+                              },
+                              {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "STRING",
                                   "value": "shared"
                                 },
                                 "named": true,
@@ -3087,6 +3276,15 @@
                                       "content": {
                                         "type": "STRING",
                                         "value": "mutating"
+                                      },
+                                      "named": true,
+                                      "value": "identifier"
+                                    },
+                                    {
+                                      "type": "ALIAS",
+                                      "content": {
+                                        "type": "STRING",
+                                        "value": "once"
                                       },
                                       "named": true,
                                       "value": "identifier"
@@ -3165,6 +3363,15 @@
                                         "type": "ALIAS",
                                         "content": {
                                           "type": "STRING",
+                                          "value": "once"
+                                        },
+                                        "named": true,
+                                        "value": "identifier"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "STRING",
                                           "value": "shared"
                                         },
                                         "named": true,
@@ -3202,6 +3409,15 @@
                                               "content": {
                                                 "type": "STRING",
                                                 "value": "mutating"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "once"
                                               },
                                               "named": true,
                                               "value": "identifier"
@@ -3279,6 +3495,15 @@
                                               "type": "ALIAS",
                                               "content": {
                                                 "type": "STRING",
+                                                "value": "once"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
                                                 "value": "shared"
                                               },
                                               "named": true,
@@ -3316,6 +3541,15 @@
                                                     "content": {
                                                       "type": "STRING",
                                                       "value": "mutating"
+                                                    },
+                                                    "named": true,
+                                                    "value": "identifier"
+                                                  },
+                                                  {
+                                                    "type": "ALIAS",
+                                                    "content": {
+                                                      "type": "STRING",
+                                                      "value": "once"
                                                     },
                                                     "named": true,
                                                     "value": "identifier"
@@ -3408,6 +3642,15 @@
                         "content": {
                           "type": "STRING",
                           "value": "mutating"
+                        },
+                        "named": true,
+                        "value": "identifier"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "STRING",
+                          "value": "once"
                         },
                         "named": true,
                         "value": "identifier"
@@ -3832,6 +4075,15 @@
                     "value": "identifier"
                   },
                   {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "STRING",
+                      "value": "once"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
                     "type": "SYMBOL",
                     "name": "_shared_name"
                   }
@@ -3871,6 +4123,15 @@
                           "content": {
                             "type": "STRING",
                             "value": "mutating"
+                          },
+                          "named": true,
+                          "value": "identifier"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "STRING",
+                            "value": "once"
                           },
                           "named": true,
                           "value": "identifier"
@@ -3948,6 +4209,15 @@
                     "value": "identifier"
                   },
                   {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "STRING",
+                      "value": "once"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
                     "type": "SYMBOL",
                     "name": "_shared_name"
                   }
@@ -3987,6 +4257,15 @@
                           "content": {
                             "type": "STRING",
                             "value": "mutating"
+                          },
+                          "named": true,
+                          "value": "identifier"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "STRING",
+                            "value": "once"
                           },
                           "named": true,
                           "value": "identifier"
@@ -4615,6 +4894,15 @@
                                       "type": "ALIAS",
                                       "content": {
                                         "type": "STRING",
+                                        "value": "once"
+                                      },
+                                      "named": true,
+                                      "value": "identifier"
+                                    },
+                                    {
+                                      "type": "ALIAS",
+                                      "content": {
+                                        "type": "STRING",
                                         "value": "shared"
                                       },
                                       "named": true,
@@ -4652,6 +4940,15 @@
                                             "content": {
                                               "type": "STRING",
                                               "value": "mutating"
+                                            },
+                                            "named": true,
+                                            "value": "identifier"
+                                          },
+                                          {
+                                            "type": "ALIAS",
+                                            "content": {
+                                              "type": "STRING",
+                                              "value": "once"
                                             },
                                             "named": true,
                                             "value": "identifier"
@@ -4730,6 +5027,15 @@
                                               "type": "ALIAS",
                                               "content": {
                                                 "type": "STRING",
+                                                "value": "once"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
                                                 "value": "shared"
                                               },
                                               "named": true,
@@ -4767,6 +5073,15 @@
                                                     "content": {
                                                       "type": "STRING",
                                                       "value": "mutating"
+                                                    },
+                                                    "named": true,
+                                                    "value": "identifier"
+                                                  },
+                                                  {
+                                                    "type": "ALIAS",
+                                                    "content": {
+                                                      "type": "STRING",
+                                                      "value": "once"
                                                     },
                                                     "named": true,
                                                     "value": "identifier"
@@ -4844,6 +5159,15 @@
                                                     "type": "ALIAS",
                                                     "content": {
                                                       "type": "STRING",
+                                                      "value": "once"
+                                                    },
+                                                    "named": true,
+                                                    "value": "identifier"
+                                                  },
+                                                  {
+                                                    "type": "ALIAS",
+                                                    "content": {
+                                                      "type": "STRING",
                                                       "value": "shared"
                                                     },
                                                     "named": true,
@@ -4881,6 +5205,15 @@
                                                           "content": {
                                                             "type": "STRING",
                                                             "value": "mutating"
+                                                          },
+                                                          "named": true,
+                                                          "value": "identifier"
+                                                        },
+                                                        {
+                                                          "type": "ALIAS",
+                                                          "content": {
+                                                            "type": "STRING",
+                                                            "value": "once"
                                                           },
                                                           "named": true,
                                                           "value": "identifier"
@@ -4949,8 +5282,17 @@
                     "type": "SEQ",
                     "members": [
                       {
-                        "type": "STRING",
-                        "value": "mutating"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "mutating"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "once"
+                          }
+                        ]
                       },
                       {
                         "type": "STRING",
@@ -5087,6 +5429,15 @@
                                         "type": "ALIAS",
                                         "content": {
                                           "type": "STRING",
+                                          "value": "once"
+                                        },
+                                        "named": true,
+                                        "value": "identifier"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "STRING",
                                           "value": "shared"
                                         },
                                         "named": true,
@@ -5124,6 +5475,15 @@
                                               "content": {
                                                 "type": "STRING",
                                                 "value": "mutating"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "once"
                                               },
                                               "named": true,
                                               "value": "identifier"
@@ -5202,6 +5562,15 @@
                                                 "type": "ALIAS",
                                                 "content": {
                                                   "type": "STRING",
+                                                  "value": "once"
+                                                },
+                                                "named": true,
+                                                "value": "identifier"
+                                              },
+                                              {
+                                                "type": "ALIAS",
+                                                "content": {
+                                                  "type": "STRING",
                                                   "value": "shared"
                                                 },
                                                 "named": true,
@@ -5239,6 +5608,15 @@
                                                       "content": {
                                                         "type": "STRING",
                                                         "value": "mutating"
+                                                      },
+                                                      "named": true,
+                                                      "value": "identifier"
+                                                    },
+                                                    {
+                                                      "type": "ALIAS",
+                                                      "content": {
+                                                        "type": "STRING",
+                                                        "value": "once"
                                                       },
                                                       "named": true,
                                                       "value": "identifier"
@@ -5316,6 +5694,15 @@
                                                       "type": "ALIAS",
                                                       "content": {
                                                         "type": "STRING",
+                                                        "value": "once"
+                                                      },
+                                                      "named": true,
+                                                      "value": "identifier"
+                                                    },
+                                                    {
+                                                      "type": "ALIAS",
+                                                      "content": {
+                                                        "type": "STRING",
                                                         "value": "shared"
                                                       },
                                                       "named": true,
@@ -5353,6 +5740,15 @@
                                                             "content": {
                                                               "type": "STRING",
                                                               "value": "mutating"
+                                                            },
+                                                            "named": true,
+                                                            "value": "identifier"
+                                                          },
+                                                          {
+                                                            "type": "ALIAS",
+                                                            "content": {
+                                                              "type": "STRING",
+                                                              "value": "once"
                                                             },
                                                             "named": true,
                                                             "value": "identifier"
@@ -5778,6 +6174,15 @@
                                 "type": "ALIAS",
                                 "content": {
                                   "type": "STRING",
+                                  "value": "once"
+                                },
+                                "named": true,
+                                "value": "identifier"
+                              },
+                              {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "STRING",
                                   "value": "shared"
                                 },
                                 "named": true,
@@ -5815,6 +6220,15 @@
                                       "content": {
                                         "type": "STRING",
                                         "value": "mutating"
+                                      },
+                                      "named": true,
+                                      "value": "identifier"
+                                    },
+                                    {
+                                      "type": "ALIAS",
+                                      "content": {
+                                        "type": "STRING",
+                                        "value": "once"
                                       },
                                       "named": true,
                                       "value": "identifier"
@@ -5893,6 +6307,15 @@
                                         "type": "ALIAS",
                                         "content": {
                                           "type": "STRING",
+                                          "value": "once"
+                                        },
+                                        "named": true,
+                                        "value": "identifier"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "STRING",
                                           "value": "shared"
                                         },
                                         "named": true,
@@ -5930,6 +6353,15 @@
                                               "content": {
                                                 "type": "STRING",
                                                 "value": "mutating"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "once"
                                               },
                                               "named": true,
                                               "value": "identifier"
@@ -6007,6 +6439,15 @@
                                               "type": "ALIAS",
                                               "content": {
                                                 "type": "STRING",
+                                                "value": "once"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
                                                 "value": "shared"
                                               },
                                               "named": true,
@@ -6044,6 +6485,15 @@
                                                     "content": {
                                                       "type": "STRING",
                                                       "value": "mutating"
+                                                    },
+                                                    "named": true,
+                                                    "value": "identifier"
+                                                  },
+                                                  {
+                                                    "type": "ALIAS",
+                                                    "content": {
+                                                      "type": "STRING",
+                                                      "value": "once"
                                                     },
                                                     "named": true,
                                                     "value": "identifier"
@@ -7985,6 +8435,14 @@
               "value": "return"
             },
             {
+              "type": "STRING",
+              "value": "break"
+            },
+            {
+              "type": "STRING",
+              "value": "continue"
+            },
+            {
               "type": "SEQ",
               "members": [
                 {
@@ -8014,6 +8472,15 @@
                             "content": {
                               "type": "STRING",
                               "value": "mutating"
+                            },
+                            "named": true,
+                            "value": "identifier"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "STRING",
+                              "value": "once"
                             },
                             "named": true,
                             "value": "identifier"
@@ -8073,6 +8540,15 @@
               "content": {
                 "type": "STRING",
                 "value": "mutating"
+              },
+              "named": true,
+              "value": "identifier"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "STRING",
+                "value": "once"
               },
               "named": true,
               "value": "identifier"
@@ -8738,8 +9214,29 @@
                   "name": "optional_type"
                 },
                 {
+                  "type": "PREC_DYNAMIC",
+                  "value": -1,
+                  "content": {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "optional_index"
+                    },
+                    "named": true,
+                    "value": "optional_type"
+                  }
+                },
+                {
                   "type": "SYMBOL",
                   "name": "interface_type"
+                },
+                {
+                  "type": "PREC_DYNAMIC",
+                  "value": -1,
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "shared_type"
+                  }
                 },
                 {
                   "type": "PREC_DYNAMIC",
@@ -8782,6 +9279,19 @@
           }
         ]
       }
+    },
+    "optional_index": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "index_expression"
+        },
+        {
+          "type": "STRING",
+          "value": "?"
+        }
+      ]
     },
     "func_literal": {
       "type": "SEQ",
@@ -8913,6 +9423,15 @@
                                 "type": "ALIAS",
                                 "content": {
                                   "type": "STRING",
+                                  "value": "once"
+                                },
+                                "named": true,
+                                "value": "identifier"
+                              },
+                              {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "STRING",
                                   "value": "shared"
                                 },
                                 "named": true,
@@ -8950,6 +9469,15 @@
                                       "content": {
                                         "type": "STRING",
                                         "value": "mutating"
+                                      },
+                                      "named": true,
+                                      "value": "identifier"
+                                    },
+                                    {
+                                      "type": "ALIAS",
+                                      "content": {
+                                        "type": "STRING",
+                                        "value": "once"
                                       },
                                       "named": true,
                                       "value": "identifier"
@@ -9028,6 +9556,15 @@
                                         "type": "ALIAS",
                                         "content": {
                                           "type": "STRING",
+                                          "value": "once"
+                                        },
+                                        "named": true,
+                                        "value": "identifier"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "STRING",
                                           "value": "shared"
                                         },
                                         "named": true,
@@ -9065,6 +9602,15 @@
                                               "content": {
                                                 "type": "STRING",
                                                 "value": "mutating"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
+                                                "value": "once"
                                               },
                                               "named": true,
                                               "value": "identifier"
@@ -9142,6 +9688,15 @@
                                               "type": "ALIAS",
                                               "content": {
                                                 "type": "STRING",
+                                                "value": "once"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "STRING",
                                                 "value": "shared"
                                               },
                                               "named": true,
@@ -9179,6 +9734,15 @@
                                                     "content": {
                                                       "type": "STRING",
                                                       "value": "mutating"
+                                                    },
+                                                    "named": true,
+                                                    "value": "identifier"
+                                                  },
+                                                  {
+                                                    "type": "ALIAS",
+                                                    "content": {
+                                                      "type": "STRING",
+                                                      "value": "once"
                                                     },
                                                     "named": true,
                                                     "value": "identifier"
@@ -9434,6 +9998,10 @@
           },
           {
             "type": "STRING",
+            "value": "once"
+          },
+          {
+            "type": "STRING",
             "value": "shared"
           }
         ]
@@ -9457,6 +10025,10 @@
           {
             "type": "STRING",
             "value": "mutating"
+          },
+          {
+            "type": "STRING",
+            "value": "once"
           },
           {
             "type": "STRING",
@@ -9486,6 +10058,10 @@
           },
           {
             "type": "STRING",
+            "value": "once"
+          },
+          {
+            "type": "STRING",
             "value": "shared"
           }
         ]
@@ -9509,6 +10085,10 @@
           {
             "type": "STRING",
             "value": "mutating"
+          },
+          {
+            "type": "STRING",
+            "value": "once"
           },
           {
             "type": "STRING",

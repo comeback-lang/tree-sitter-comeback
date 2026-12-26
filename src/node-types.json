@@ -3085,7 +3085,7 @@
     "fields": {
       "type": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "array_type",
@@ -3145,6 +3145,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "index_expression",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -4515,6 +4525,10 @@
             "named": true
           },
           {
+            "type": "shared_type",
+            "named": true
+          },
+          {
             "type": "slice_type",
             "named": true
           }
@@ -5384,6 +5398,10 @@
   },
   {
     "type": "mutating",
+    "named": false
+  },
+  {
+    "type": "once",
     "named": false
   },
   {

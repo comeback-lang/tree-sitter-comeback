@@ -107,7 +107,7 @@
   function: (identifier) @function.builtin)
   (#any-of? @function.builtin
     "append" "cap" "clear" "copy" "delete" "len" "make" "max" "min" "new" "panic"
-    "pop" "print" "println" "recover" "replace" "swap" "take"))
+    "pop" "print" "println" "recover" "replace" "same" "swap" "take"))
 
 ((call_expression
   function: (identifier) @function.builtin.ownership)
@@ -122,12 +122,14 @@
 
 ; ---- Keywords
 
-; Ownership: the modes of a parameter or a receiver, the mark of a function type that
-; may change what it captured, a shared type, a view struct and the from clause.
+; Ownership: the modes of a parameter or a receiver, the marks of a function type (one that
+; may change what it captured, one that is called at most once), a shared type, a view
+; struct and the from clause.
 [
   "inout"
   "sink"
   "mutating"
+  "once"
   "shared"
   "view"
   "from"

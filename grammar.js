@@ -21,8 +21,8 @@
 // few places where the same word may also be a name say so (see modeWord). unsafe is a
 // keyword in two places only, before the block of an UnsafeStmt and before the func of
 // a declaration, and the name of a package nearly everywhere else, so every place
-// where a name may stand reads the word as one (see name). mutating is a keyword
-// only before the func of a function type and is read as a name in the same way. shared
+// where a name may stand reads the word as one (see name). mutating and once are keywords
+// only before the func of a function type and are read as names in the same way. shared
 // is a keyword only where a type is expected and another type follows it.
 //
 // Forms the compiler does not compile yet. grammar.ebnf lists only what this version of
@@ -105,8 +105,9 @@ module.exports = grammar({
     [$._unnamed_parameters],
     [$._unnamed_results],
     [$.parameter_list, $._typed_parameter_list],
-    // (mutating func()) is a parameter of a marked function type, or one named mutating
-    // of a function type; the first reading wins by its dynamic precedence.
+    // (mutating func()) and (once func()) are parameters of a marked function type, or ones
+    // named by the word, of a function type; the first reading wins by its dynamic
+    // precedence.
     [$.function_type],
     // pkg.T is a selector or a qualified type until a "{" shows a composite literal.
     [$._primary_expression, $._package_identifier],
@@ -427,14 +428,14 @@ module.exports = grammar({
     // the conversion T?(x). The low precedence says so.
     pointer_type: $ => prec(-1, seq('*', $._core_type)),
 
-    // FunctionType = [ "mutating" ] "func" Signature .
+    // FunctionType = [ "mutating" | "once" ] "func" Signature .
     // A function type reaches as far as its signature does. In (mutating func()) the
     // word is the mark of the type and not the name of a parameter, as the compiler
     // reads it; the dynamic precedence says so. Before func the word is never a name,
     // which the precedence of the two words says.
     function_type: $ => prec.right(choice(
       seq('func', ...signature($, $._typed_parameter_list)),
-      prec.dynamic(10, seq(prec(1, seq('mutating', 'func')), ...signature($, $._typed_parameter_list))),
+      prec.dynamic(10, seq(prec(1, seq(choice('mutating', 'once'), 'func')), ...signature($, $._typed_parameter_list))),
     )),
 
     // Go's ChannelType = ( "chan" [ "<-" ] | "<-" "chan" ) ElementType .
@@ -743,12 +744,14 @@ module.exports = grammar({
     },
 
     // OrExpr = PrimaryExpr { "or" OrHandler } .
-    // OrHandler = "return" | [ identifier ] Block .
+    // OrHandler = "return" | "break" | "continue" | [ identifier ] Block .
     or_expression: $ => seq(
       field('operand', choice($._primary_expression, $.or_expression)),
       'or',
       choice(
         'return',
+        'break',
+        'continue',
         seq(optional(field('name', name($))), field('handler', $.block)),
       ),
     ),
@@ -886,13 +889,17 @@ module.exports = grammar({
     // A conversion to a type that is a name, or a parenthesized type, reads as a call.
     // A function type in parentheses is no operand, so (func() int)(f) is read here;
     // where both readings stand, as for (T)(x), the call wins by its dynamic precedence.
+    // So does shared (v), which is the builtin. x[0]?(v) is written as a conversion to an
+    // optional type is, and the compiler explains what it is.
     type_conversion_expression: $ => prec(PREC.primary, seq(
       field('type', choice(
         $.array_type,
         $.slice_type,
         $.map_type,
         $.optional_type,
+        prec.dynamic(-1, alias($.optional_index, $.optional_type)),
         $.interface_type,
+        prec.dynamic(-1, $.shared_type),
         prec.dynamic(-1, $.parenthesized_type),
       )),
       '(',
@@ -900,6 +907,8 @@ module.exports = grammar({
       optional(','),
       ')',
     )),
+
+    optional_index: $ => seq($.index_expression, '?'),
 
     // FunctionLit = "func" Signature Block .
     func_literal: $ => seq('func', ...signature($), field('body', $.block)),
@@ -939,10 +948,10 @@ module.exports = grammar({
     // identifier = letter { letter | unicode_digit } .
     // The word unsafe is a name in each of these too (see name).
     identifier: _ => /[_\p{L}][_\p{L}\p{Nd}]*/,
-    _type_identifier: $ => alias(choice($.identifier, 'unsafe', 'mutating', 'shared'), $.type_identifier),
-    _field_identifier: $ => alias(choice($.identifier, 'unsafe', 'mutating', 'shared'), $.field_identifier),
-    _package_identifier: $ => alias(choice($.identifier, 'unsafe', 'mutating', 'shared'), $.package_identifier),
-    _label_name: $ => alias(choice($.identifier, 'unsafe', 'mutating', 'shared'), $.label_name),
+    _type_identifier: $ => alias(choice($.identifier, 'unsafe', 'mutating', 'once', 'shared'), $.type_identifier),
+    _field_identifier: $ => alias(choice($.identifier, 'unsafe', 'mutating', 'once', 'shared'), $.field_identifier),
+    _package_identifier: $ => alias(choice($.identifier, 'unsafe', 'mutating', 'once', 'shared'), $.package_identifier),
+    _label_name: $ => alias(choice($.identifier, 'unsafe', 'mutating', 'once', 'shared'), $.label_name),
 
     // ---- Literals
 
@@ -1042,21 +1051,22 @@ function modeWord($, name) {
 
 // parameterNames returns what stands before the type of a parameter that has a name.
 function parameterNames($) {
-  const one = choice($.identifier, alias('unsafe', $.identifier), alias('mutating', $.identifier), $._shared_name);
+  const one = choice($.identifier, alias('unsafe', $.identifier), alias('mutating', $.identifier), alias('once', $.identifier), $._shared_name);
   return [commaSep1(field('name', one)), optional(field('mode', $.mode))];
 }
 
-// name returns an identifier, the words unsafe, mutating and shared included. unsafe is a
+// name returns an identifier, the words unsafe, mutating, once and shared included. unsafe is a
 // keyword only before the block of an UnsafeStmt and before the func of a declaration;
 // tree-sitter reads the word as that keyword wherever a name may stand as well, so
 // each such place reads it as a name here: func unsafe(), unsafe := 3, x.unsafe, and
-// the package unsafe. mutating is a keyword only before the func of a function type,
-// and shared only before a type, which may stand nearly everywhere a name may.
+// the package unsafe. mutating and once are keywords only before the func of a function
+// type, and shared only before a type, which may stand nearly everywhere a name may.
 function name($) {
   return choice(
     $.identifier,
     alias('unsafe', $.identifier),
     alias('mutating', $.identifier),
+    alias('once', $.identifier),
     alias('shared', $.identifier),
   );
 }
