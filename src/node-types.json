@@ -3171,6 +3171,16 @@
           }
         ]
       },
+      "label": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "label_name",
+            "named": true
+          }
+        ]
+      },
       "name": {
         "multiple": false,
         "required": false,
