@@ -280,6 +280,11 @@
     ]
   },
   {
+    "type": "any_arguments",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "argument_list",
     "named": true,
     "fields": {},
@@ -3427,6 +3432,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "any_arguments",
+          "named": true
+        },
         {
           "type": "parameter_declaration",
           "named": true

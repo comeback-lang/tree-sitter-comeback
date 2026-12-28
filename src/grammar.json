@@ -3768,6 +3768,27 @@
                   "type": "CHOICE",
                   "members": [
                     {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "STRING",
+                          "value": ","
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "any_arguments"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
                       "type": "STRING",
                       "value": ","
                     },
@@ -3816,6 +3837,27 @@
                     {
                       "type": "SYMBOL",
                       "name": "_unnamed_parameters"
+                    }
+                  ]
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "STRING",
+                          "value": ","
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "any_arguments"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "BLANK"
                     }
                   ]
                 },
@@ -4039,6 +4081,10 @@
           }
         }
       ]
+    },
+    "any_arguments": {
+      "type": "STRING",
+      "value": "..."
     },
     "parameter_declaration": {
       "type": "SEQ",
@@ -4792,7 +4838,7 @@
                           "type": "ALIAS",
                           "content": {
                             "type": "SYMBOL",
-                            "name": "_typed_parameter_list"
+                            "name": "_result_list"
                           },
                           "named": true,
                           "value": "parameter_list"
@@ -5327,7 +5373,7 @@
                             "type": "ALIAS",
                             "content": {
                               "type": "SYMBOL",
-                              "name": "_typed_parameter_list"
+                              "name": "_result_list"
                             },
                             "named": true,
                             "value": "parameter_list"
@@ -6081,7 +6127,7 @@
                     "type": "ALIAS",
                     "content": {
                       "type": "SYMBOL",
-                      "name": "_typed_parameter_list"
+                      "name": "_result_list"
                     },
                     "named": true,
                     "value": "parameter_list"
