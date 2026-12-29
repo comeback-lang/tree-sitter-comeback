@@ -1180,6 +1180,16 @@
     "type": "extern_declaration",
     "named": true,
     "fields": {
+      "body": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "block",
+            "named": true
+          }
+        ]
+      },
       "error": {
         "multiple": false,
         "required": false,
