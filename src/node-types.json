@@ -608,6 +608,10 @@
         {
           "type": "comment",
           "named": true
+        },
+        {
+          "type": "expression_list",
+          "named": true
         }
       ]
     }
@@ -3402,6 +3406,24 @@
     "type": "parameter_declaration",
     "named": true,
     "fields": {
+      "from": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "&",
+            "named": false
+          },
+          {
+            "type": ".",
+            "named": false
+          },
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
       "mode": {
         "multiple": false,
         "required": false,
